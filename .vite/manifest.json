@@ -1,6 +1,6 @@
 {
-  "_client-BlZd-D5t.js": {
-    "file": "assets/client-BlZd-D5t.js",
+  "_client-CNQX4aYi.js": {
+    "file": "assets/client-CNQX4aYi.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,12 +8,12 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-PG8R0fK8.js",
+    "file": "assets/app-BmSRhGfY.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-BlZd-D5t.js"
+      "_client-CNQX4aYi.js"
     ],
     "css": [
       "assets/app-CDIA6Iib.css"

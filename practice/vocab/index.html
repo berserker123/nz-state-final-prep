@@ -71,7 +71,14 @@ button:focus-visible,.cardwrap:focus-visible{outline:3px solid var(--red);outlin
 .rate button b{display:block;font:700 17px "Plus Jakarta Sans",sans-serif}
 .rate button small{color:var(--mute);font-size:13px;white-space:nowrap}
 .rate button[data-r="1"] b{color:var(--red)}.rate button[data-r="3"]{border-color:var(--blue)}
-.rate[hidden],.flipbtn[hidden]{display:none}
+.rate[hidden],.flipbtn[hidden],.ratehint[hidden]{display:none}
+.flipped{cursor:default}
+.ratehint{margin:14px 0 0;text-align:center;font-weight:700;font-size:16px;color:var(--blue)}
+.ratehint span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.nextnote{margin:0 0 10px;padding:8px 14px;border-radius:12px;background:var(--soft);font-size:15px;transition:opacity .4s}
+.nextnote.fade{opacity:0}
+@keyframes nudge{0%,100%{transform:none}30%{transform:translateY(-5px)}70%{transform:translateY(2px)}}
+.rate.nudge button{animation:nudge .45s ease 2;border-color:var(--blue)}
 .flipbtn{width:100%;margin-top:16px;min-height:64px;border-radius:14px;border:0;background:var(--blue);color:var(--blueInk);font:700 18px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .keys{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
 .done{min-height:360px;border-radius:22px;border:1.5px dashed var(--line);display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
@@ -86,7 +93,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag.due{background:var(--red);color:#fff}
 .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:22px}
 .confirm{display:inline-flex;gap:8px;align-items:center}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.card,.nextnote{transition:none}.rate.nudge button{animation:none;outline:3px solid var(--blue);outline-offset:2px}}
 @media(max-width:600px){.card,.done{min-height:400px}.rate{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{gap:12px}table{font-size:13px}
 .stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
 .stack td{border:0;padding:0}.stack td:nth-child(1){grid-area:1/1}.stack td:nth-child(2){grid-area:2/1;color:var(--mute)}
@@ -120,7 +127,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
    <ol>
     <li>Read the word and say what it means.<span class="zh-l">看单词，先自己说出意思。</span></li>
     <li>Flip: tap the card or <b>Show answer</b> (<kbd>Space</kbd> / <kbd>Enter</kbd>).<span class="zh-l">翻面：点卡片或 Show answer。</span></li>
-    <li>Rate how well you knew it. <b>Rating takes you to the next card.</b><span class="zh-l">按记住的程度评分，评分后自动进入下一张。</span></li>
+    <li>Rate how well you knew it. <b>Rating takes you to the next card.</b> Tapping the answer side again does not go back.<span class="zh-l">按记住的程度评分，评分后自动进入下一张。翻面后再点卡片不会翻回去。</span></li>
    </ol>
    <table><tbody>
     <tr><td>Again <kbd>1</kbd></td><td>Forgot · 没想起来 — back in about 1 min</td></tr>
@@ -2194,7 +2201,7 @@ const W=[
 const {fsrs,createEmptyCard,Rating,State,generatorParameters}=window.FSRS;
 const F=fsrs(generatorParameters({enable_fuzz:true}));
 const KEY="nurseVocabFSRS.v1";
-let cards={},filter="all",current=null,flipped=false,zhOn=false,ahead=false;
+let cards={},filter="all",current=null,flipped=false,zhOn=false,ahead=false,lastNote="",noteTimer=0,nudgeTimer=0;
 const toCard=o=>({...o,due:new Date(o.due),last_review:o.last_review?new Date(o.last_review):undefined});
 try{const raw=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k in raw)cards[k]=toCard(raw[k])}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cards))}catch(e){}};
@@ -2222,14 +2229,15 @@ function render(){
  sDue.textContent=d;sNew.textContent=n;sLearn.textContent=l;
  chips.innerHTML=[["all","All systems"],...SYS].map(([id,name])=>{const c=id==="all"?W.length:W.filter(w=>w.sys===id).length;return`<button class="chip" type="button" data-f="${id}" aria-pressed="${filter===id}">${name}<small>${c}</small></button>`}).join("");
  current=pick();
+ const note=lastNote?`<p class="nextnote" id="nextNote" role="status">${esc(lastNote)}</p>`:"";
  if(!current){
   const next=p.map(w=>cardOf(w).due).sort((a,b)=>a-b)[0];
-  stage.innerHTML=`<div class="done"><h2>All caught up</h2><p class="hint">Nothing due in this set. Next card in ${fmt(next-now)}.</p><button class="ghost" type="button" id="aheadBtn">Study ahead anyway</button></div>`;
+  stage.innerHTML=note+`<div class="done"><h2>All caught up</h2><p class="hint">Nothing due in this set. Next card in ${fmt(next-now)}.</p><button class="ghost" type="button" id="aheadBtn">Study ahead anyway</button></div>`;
  }else{
   const w=current,c=cardOf(w);
   const st=c.state===State.New?"New":c.state===State.Review?"Review":"Learning";
   const parts=w.parts.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join("");
-  stage.innerHTML=`<div class="cardwrap${flipped?" flipped":""}" id="cw" tabindex="0" role="button" aria-label="Flip card"><div class="card">
+  stage.innerHTML=note+`<div class="cardwrap${flipped?" flipped":""}" id="cw" tabindex="0" role="button" aria-label="${flipped?"Answer side. Rate below to go to the next card":"Flip card"}"><div class="card">
    <div class="face front"><div class="sys"><span>${sysName(w.sys)}</span><span>${st}</span></div>
     <div class="term">${esc(w.term)}</div><p class="hint">What does it mean? Say it out loud, then flip.</p>${ecg}</div>
    <div class="face back" aria-hidden="${!flipped}"><div class="sys"><span>${sysName(w.sys)}</span><span>${st}</span></div>
@@ -2238,6 +2246,7 @@ function render(){
     <button class="zh${zhOn?" on":""}" type="button" id="zhBtn">${zhOn?esc(w.zh):"Still unsure? Show Chinese 中文"}</button></div>
   </div></div>
   <button class="flipbtn" type="button" id="flipBtn" ${flipped?"hidden":""}>Show answer</button>
+  <p class="ratehint" id="rateHint" ${flipped?"":"hidden"}>Rate to go to the next card<span>评分后进入下一张</span></p>
   <div class="rate" id="rate" ${flipped?"":"hidden"}>${rateBtns(c)}</div>`;
  }
  rows.innerHTML=p.map(w=>{const c=cardOf(w);const due=c.state!==State.New&&isDue(c,now);
@@ -2248,8 +2257,14 @@ function rateBtns(c){
  const now=new Date(),s=F.repeat(c,now);
  return[[Rating.Again,"Again"],[Rating.Hard,"Hard"],[Rating.Good,"Good"],[Rating.Easy,"Easy"]].map(([r,l])=>`<button type="button" data-r="${r}"><b>${l}</b><small>${fmt(s[r].card.due-now)}</small></button>`).join("");
 }
-function flip(){if(!current)return;flipped=!flipped;render();(flipped?document.querySelector('#rate button[data-r="3"]'):document.getElementById("cw"))?.focus()}
-function rate(r){if(!current||!flipped)return;cards[current.id]=F.next(cardOf(current),new Date(),r).card;save();flipped=false;zhOn=false;ahead=false;render();document.getElementById("cw")?.focus()}
+/* Once flipped, tapping the card does not flip it back: it points at the rating buttons, which are the only way on. */
+function flip(){if(!current)return;if(flipped){nudge();return}flipped=true;clearNote();render();document.querySelector('#rate button[data-r="3"]')?.focus()}
+function nudge(){const r=document.getElementById("rate");if(!r)return;r.classList.remove("nudge");void r.offsetWidth;r.classList.add("nudge");r.querySelector('[data-r="3"]')?.focus();clearTimeout(nudgeTimer);nudgeTimer=setTimeout(()=>r.classList.remove("nudge"),1000)}
+function clearNote(){clearTimeout(noteTimer);lastNote=""}
+function rate(r){if(!current||!flipped)return;const w=current,now=new Date();cards[w.id]=F.next(cardOf(w),now,r).card;save();
+ const back=fmt(cards[w.id].due-now);lastNote=`Next card · 下一张 — ${w.term}: back ${back==="now"?"soon":"in "+back}`;
+ flipped=false;zhOn=false;ahead=false;render();document.getElementById("cw")?.focus();
+ clearTimeout(noteTimer);noteTimer=setTimeout(()=>{const n=document.getElementById("nextNote");if(n)n.classList.add("fade");noteTimer=setTimeout(()=>{lastNote="";document.getElementById("nextNote")?.remove()},400)},3500)}
 
 document.addEventListener("click",e=>{
  const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;flipped=false;zhOn=false;ahead=false;render();return}
