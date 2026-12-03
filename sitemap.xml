@@ -34,6 +34,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/feedback/"/>
   </url>
   <url>
+    <loc>https://statefinalhub.com/jobs/resume/</loc>
+  </url>
+  <url>
     <loc>https://statefinalhub.com/law/hdc-code/</loc>
     <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/law/hdc-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/law/hdc-code/"/>

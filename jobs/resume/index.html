@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nurse Resume Check | StateFinalHub</title>
+  <meta name="description" content="Check your nursing resume against a real job description: match score, missing keywords and red flags. Then get a tailored rewrite.">
+  <link rel="canonical" href="https://statefinalhub.com/jobs/resume/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nurse Resume Check | StateFinalHub">
+  <meta property="og:description" content="Free match score, missing keywords and red flags for your nursing resume against a real NZ job ad. Tailored rewrite NZ$9.99.">
+  <meta property="og:url" content="https://statefinalhub.com/jobs/resume/">
+  <meta property="og:image" content="https://statefinalhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://statefinalhub.com/og-image.png">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">StateFinalHub</a>
+    <span class="tag">Job Ready · 求职</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Will your resume get you the interview?</h1>
+      <p class="lead">Paste a nursing job ad and your resume. A recruiter-style check gives you a match score,
+        the keywords you're missing and the red flags a hiring manager sees in 10 seconds, <strong>free</strong>.</p>
+      <p class="zh">上传简历、粘贴职位描述，免费查看匹配分、缺失关键词和 3 个红旗。</p>
+    </section>
+
+    <!-- Step 1: input -->
+    <section id="step-input" class="card">
+      <h2><span class="num">1</span> Your resume <span class="zh-inline">简历</span></h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="upload" role="tab">Upload PDF / Word</button>
+        <button type="button" class="tab" data-tab="paste" role="tab">Paste text</button>
+      </div>
+      <div class="tab-panel" data-panel="upload">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".pdf,.docx,.txt,.md" hidden>
+          <span id="file-label">Choose a file or drop it here<br><small>PDF, DOCX or TXT · max 5 MB</small></span>
+        </label>
+      </div>
+      <div class="tab-panel" data-panel="paste" hidden>
+        <textarea id="resume-text" rows="10" placeholder="Paste your resume here"></textarea>
+      </div>
+
+      <h2><span class="num">2</span> The job <span class="zh-inline">职位</span></h2>
+      <label class="field">Hospital / employer <small>(optional)</small>
+        <input id="company" type="text" placeholder="e.g. Te Whatu Ora – Waikato">
+      </label>
+      <label class="field">Job description
+        <textarea id="jd" rows="8" placeholder="Paste the full job ad: responsibilities, requirements, nice-to-haves"></textarea>
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>I understand my resume is sent to our AI provider, Anthropic, in the United States to be analysed. StateFinalHub does not store it.
+          <a href="/privacy/" target="_blank">Privacy</a>
+          <span class="small" lang="zh-Hans">我知道简历会发送到位于美国的 AI 服务商 Anthropic 进行分析，StateFinalHub 不保存简历。</span></span>
+      </label>
+
+      <button id="btn-diagnose" class="primary" type="button">Check my resume (free)</button>
+      <p class="error" id="err-input" hidden></p>
+    </section>
+
+    <!-- Step 2: diagnosis -->
+    <section id="step-diagnosis" class="card" hidden>
+      <div class="score-row">
+        <div class="score" id="score"><span id="score-num">0</span><small>/100</small></div>
+        <div>
+          <p class="ats" id="ats"></p>
+          <p id="verdict"></p>
+        </div>
+      </div>
+
+      <h3>Breakdown</h3>
+      <div id="breakdown" class="bars"></div>
+
+      <h3>Top missing keywords <span class="zh-inline">缺失关键词</span></h3>
+      <ul id="keywords" class="list"></ul>
+
+      <h3>Red flags in the first 10 seconds <span class="zh-inline">红旗</span></h3>
+      <ul id="flags" class="list flags"></ul>
+
+      <div class="unlock">
+        <h3>Get the tailored rewrite</h3>
+        <ul class="ticks">
+          <li>Experience rewritten with the Google XYZ formula, keywords woven in where they're true</li>
+          <li>ATS + "200 resumes in a row" skim test, with fixes applied</li>
+          <li>New match score, before/after changes, Word download</li>
+          <li>Interview risk check and 8 likely interview questions with answer tips</li>
+          <li>Plain-Chinese explanation of the changes 中文改动说明</li>
+        </ul>
+        <p class="hint">Answer these first so the rewrite can use real numbers. Nothing is made up; anything missing becomes a <code>[TO FILL]</code> placeholder.</p>
+        <div id="questions"></div>
+        <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
+        <p class="small">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
+        <p class="small" id="refund-note">If the rewrite fails or you lose your result, email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days and we will give you one free redo for that payment. This does not affect your rights under the Consumer Guarantees Act 1993.
+          <span lang="zh-Hans">如果改写失败或结果丢失，请在 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，每笔付款可以免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
+        <p class="error" id="err-pay" hidden></p>
+      </div>
+    </section>
+
+    <!-- Step 3: rewrite -->
+    <section id="step-rewrite" class="card" hidden>
+      <div class="score-row">
+        <div class="score good"><span id="new-score">0</span><small>/100</small></div>
+        <div><p><strong>New match score</strong> <span id="score-delta"></span></p>
+          <p class="small" id="placeholder-note"></p></div>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-copy">Copy</button>
+        <button type="button" id="btn-docx">Download Word (.docx)</button>
+        <button type="button" id="btn-md">Download .md</button>
+        <button type="button" id="btn-print">Print / Save as PDF</button>
+      </div>
+      <article id="resume-out" class="resume"></article>
+
+      <div id="summary-zh-box" class="zh-box" lang="zh-Hans" hidden>
+        <h3>改动说明（中文）</h3>
+        <p id="summary-zh"></p>
+      </div>
+
+      <h3>What changed</h3>
+      <div id="changes"></div>
+      <h3>Skim test fixes</h3>
+      <ul id="skim" class="list"></ul>
+      <h3>Gaps not added (you don't appear to have these)</h3>
+      <ul id="gaps" class="list"></ul>
+
+      <div id="interview" hidden>
+        <h3>Interview risk check <span class="zh-inline">面试风险检查</span></h3>
+        <p class="hint">Lines an interviewer is likely to ask about. Make sure you can give real detail for each.</p>
+        <ul id="risks" class="list"></ul>
+        <h3>Likely interview questions <span class="zh-inline">可能的面试问题</span></h3>
+        <p class="hint">Answer with a real example from your own experience (STAR: Situation, Task, Action, Result).</p>
+        <ol id="iq" class="iq"></ol>
+      </div>
+    </section>
+
+    <section id="loading" class="card loading" hidden>
+      <div class="spinner"></div>
+      <p id="loading-text">Reading your resume like a recruiter…</p>
+    </section>
+
+    <p class="disclaimer">Not affiliated with Health New Zealand | Te Whatu Ora or any employer.
+      AI suggestions can be wrong. Check every line before you send it.</p>
+  </main>
+
+  <footer class="legal">
+    <p>Independent educational study tool not affiliated with, endorsed by, or sponsored by the Nursing Council of New Zealand (NCNZ).</p>
+    <p>Strictly for academic exam preparation; never use for real clinical patient dosing or ward decisions.</p>
+    <p>Resume Check help and refunds 帮助与退款: <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a></p>
+    <p><a href="/">StateFinalHub home</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+  </footer>
+
+  <script>
+    // Live site calls the API on its own subdomain; local dev (wrangler on localhost) uses the same origin.
+    window.RESUME_API_BASE = window.RESUME_API_BASE ||
+      (/(^|\.)statefinalhub\.com$/.test(location.hostname) ? "https://api.statefinalhub.com" : "");
+  </script>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

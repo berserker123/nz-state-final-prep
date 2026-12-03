@@ -1,0 +1,353 @@
+// 简历检查前端：不保存任何东西到服务器。
+// 跳转去 Stripe 付款前，把输入和诊断暂存在本标签页的 sessionStorage，付款回来后继续。
+const API = (window.RESUME_API_BASE || "").replace(/\/$/, "");
+const STORE_KEY = "resumeTool.v1";
+const $ = (id) => document.getElementById(id);
+
+let resumeInput = null; // { kind: "pdf", base64, name } | { kind: "text", text, name }
+let activeTab = "upload";
+
+// ---------- tabs & file input ----------
+document.querySelectorAll(".tab").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-panel").forEach((p) => (p.hidden = p.dataset.panel !== activeTab));
+  }),
+);
+
+const drop = $("drop");
+$("file").addEventListener("change", (e) => handleFile(e.target.files[0]));
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  handleFile(e.dataTransfer.files[0]);
+});
+
+async function handleFile(file) {
+  hideError("err-input");
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return showError("err-input", "File is larger than 5 MB.");
+  const name = file.name.toLowerCase();
+  try {
+    if (name.endsWith(".pdf")) {
+      resumeInput = { kind: "pdf", base64: await toBase64(file), name: file.name };
+    } else if (name.endsWith(".docx")) {
+      const mammoth = await loadMammoth();
+      const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      resumeInput = { kind: "text", text: value, name: file.name };
+    } else {
+      resumeInput = { kind: "text", text: await file.text(), name: file.name };
+    }
+    $("file-label").innerHTML = `✓ ${escapeHtml(file.name)}<br><small>Click to choose a different file</small>`;
+    drop.classList.add("has-file");
+  } catch {
+    resumeInput = null;
+    showError("err-input", "Could not read that file. Try PDF, or paste the text instead.");
+  }
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function loadMammoth() {
+  if (window.mammoth) return Promise.resolve(window.mammoth);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "./mammoth.browser.min.js";
+    s.onload = () => resolve(window.mammoth);
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+function currentResume() {
+  if (activeTab === "paste") {
+    const text = $("resume-text").value.trim();
+    return text ? { kind: "text", text, name: "pasted" } : null;
+  }
+  return resumeInput;
+}
+
+// ---------- step 1 → 2: free diagnosis ----------
+$("btn-diagnose").addEventListener("click", async () => {
+  hideError("err-input");
+  const resume = currentResume();
+  const jd = $("jd").value.trim();
+  if (!resume) return showError("err-input", "Please add your resume.");
+  if (jd.length < 50) return showError("err-input", "Please paste the full job description.");
+  if (!$("consent").checked) return showError("err-input", "Please tick the box to confirm you're happy to proceed.");
+
+  const company = $("company").value.trim();
+  setLoading(true, "Reading your resume like a recruiter…");
+  try {
+    const { diagnosis } = await post("/api/diagnose", { resume, jd, company });
+    save({ resume, jd, company, diagnosis });
+    renderDiagnosis(diagnosis);
+  } catch (e) {
+    showError("err-input", e.message);
+  } finally {
+    setLoading(false);
+  }
+});
+
+function renderDiagnosis(d) {
+  $("step-diagnosis").hidden = false;
+  animateNumber($("score-num"), d.score);
+  $("score").classList.toggle("bad", d.score < 50);
+  $("score").classList.toggle("mid", d.score >= 50 && d.score < 75);
+  $("ats").textContent = d.likely_ats_reject ? "⚠ Likely auto-rejected by ATS" : "✓ Likely to pass ATS screening";
+  $("ats").className = "ats " + (d.likely_ats_reject ? "warn" : "ok");
+  $("verdict").textContent = d.verdict;
+
+  $("breakdown").innerHTML = d.breakdown
+    .map(
+      (b) => `<div class="bar"><span class="label">${escapeHtml(b.dimension)}</span>
+        <span class="track"><span class="fill" style="width:${clamp(b.score)}%"></span></span>
+        <span class="val">${Math.round(b.score)}</span>
+        <span class="reason">${escapeHtml(b.reason)}</span></div>`,
+    )
+    .join("");
+
+  $("keywords").innerHTML = d.missing_keywords
+    .map(
+      (k) => `<li><strong>${escapeHtml(k.keyword)}</strong>
+        <span class="muted">JD: ${escapeHtml(k.jd_evidence)}</span>
+        <span class="muted">Could match: ${escapeHtml(k.possible_match)}</span></li>`,
+    )
+    .join("");
+
+  $("flags").innerHTML = d.red_flags
+    .map(
+      (f) => `<li><strong>${escapeHtml(f.flag)}</strong>
+        <span>${escapeHtml(f.why_it_hurts)}</span>
+        <span class="muted">Fix: ${escapeHtml(f.fix_hint)}</span></li>`,
+    )
+    .join("");
+
+  $("questions").innerHTML = d.questions_for_candidate
+    .map(
+      (q, i) => `<label class="field">${escapeHtml(q)}
+        <textarea rows="2" data-q="${i}" placeholder="Your answer (optional)"></textarea></label>`,
+    )
+    .join("");
+  $("step-diagnosis").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---------- step 2 → Stripe ----------
+$("btn-pay").addEventListener("click", async () => {
+  hideError("err-pay");
+  const state = load();
+  if (!state) return showError("err-pay", "Please run the free check first.");
+  state.answers = collectAnswers(state.diagnosis);
+  try {
+    save(state); // 付款回来后还要用
+  } catch {
+    return showError("err-pay", "Your file is too large to keep during payment. Please paste the resume text instead.");
+  }
+  setLoading(true, "Opening secure payment…");
+  try {
+    const { url } = await post("/api/checkout", {});
+    window.location.href = url;
+  } catch (e) {
+    setLoading(false);
+    showError("err-pay", e.message);
+  }
+});
+
+function collectAnswers(diagnosis) {
+  return [...document.querySelectorAll("#questions textarea")]
+    .map((t) => ({ q: diagnosis.questions_for_candidate[Number(t.dataset.q)], a: t.value.trim() }))
+    .filter((x) => x.a)
+    .map((x) => `Q: ${x.q}\nA: ${x.a}`)
+    .join("\n\n");
+}
+
+// ---------- back from Stripe → rewrite ----------
+async function resumeAfterPayment() {
+  const params = new URLSearchParams(location.search);
+  const state = load();
+  if (params.get("cancelled") && state?.diagnosis) {
+    restoreInputs(state);
+    renderDiagnosis(state.diagnosis);
+    return;
+  }
+  const sessionId = params.get("paid");
+  if (!sessionId) return;
+  if (!state?.diagnosis) {
+    showError("err-input", "Payment received, but this tab lost your resume. Email adminstatefinalhub@gmail.com with your Stripe receipt within 7 days and we will give you one free redo.");
+    return;
+  }
+  restoreInputs(state);
+  renderDiagnosis(state.diagnosis);
+  if (state.rewrite && state.sessionId === sessionId) return renderRewrite(state.rewrite, state.diagnosis.score);
+
+  setLoading(true, "Rewriting your resume… this can take a minute or two.");
+  try {
+    const { rewrite } = await post("/api/rewrite", {
+      session_id: sessionId,
+      resume: state.resume,
+      jd: state.jd,
+      company: state.company,
+      diagnosis: state.diagnosis,
+      answers: state.answers || "",
+    });
+    save({ ...state, rewrite, sessionId });
+    renderRewrite(rewrite, state.diagnosis.score);
+  } catch (e) {
+    showError("err-pay", `${e.message} If it keeps failing, refresh this page to retry. Your payment is safe.`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function restoreInputs(state) {
+  $("jd").value = state.jd || "";
+  $("company").value = state.company || "";
+  $("consent").checked = true;
+  if (state.resume?.kind === "text" && state.resume.name === "pasted") {
+    document.querySelector('.tab[data-tab="paste"]').click();
+    $("resume-text").value = state.resume.text;
+  } else if (state.resume) {
+    resumeInput = state.resume;
+    $("file-label").innerHTML = `✓ ${escapeHtml(state.resume.name || "resume")}`;
+  }
+}
+
+function renderRewrite(r, oldScore) {
+  $("step-rewrite").hidden = false;
+  animateNumber($("new-score"), r.new_score);
+  const delta = Math.round(r.new_score - oldScore);
+  $("score-delta").textContent = `(${delta >= 0 ? "+" : ""}${delta} from ${Math.round(oldScore)})`;
+  $("placeholder-note").textContent = r.placeholders.length
+    ? `${r.placeholders.length} [TO FILL] placeholder(s) to complete with your real details before sending.`
+    : "";
+  $("resume-out").innerHTML = markdownToHtml(r.resume_markdown);
+  $("changes").innerHTML = r.changes
+    .map(
+      (c) => `<div class="change"><p class="before">${escapeHtml(c.before)}</p>
+        <p class="after">${escapeHtml(c.after)}</p>
+        <p class="muted">${c.keywords_added.length ? "Keywords: " + c.keywords_added.map(escapeHtml).join(", ") : ""}
+        ${c.red_flag_fixed ? " · Fixes: " + escapeHtml(c.red_flag_fixed) : ""}</p></div>`,
+    )
+    .join("");
+  $("skim").innerHTML = r.skim_test
+    .map((s) => `<li><strong>${escapeHtml(s.section)}</strong><span>${escapeHtml(s.problem)}</span><span class="muted">Fixed: ${escapeHtml(s.fix)}</span></li>`)
+    .join("");
+  $("gaps").innerHTML = r.gaps_not_added.map((g) => `<li>${escapeHtml(g)}</li>`).join("") || "<li>None</li>";
+  // Fields added 2026-12-04; older saved results may not have them.
+  $("summary-zh").textContent = r.summary_zh || "";
+  $("summary-zh-box").hidden = !r.summary_zh;
+  const risks = r.interview_risks || [];
+  const iq = r.interview_questions || [];
+  $("risks").innerHTML = risks
+    .map((x) => `<li><strong>${escapeHtml(x.claim)}</strong><span>${escapeHtml(x.why_risky)}</span><span class="muted">Prepare: ${escapeHtml(x.prepare)}</span></li>`)
+    .join("") || "<li>None found</li>";
+  $("iq").innerHTML = iq
+    .map((q) => `<li><p><strong>${escapeHtml(q.question)}</strong></p><p class="muted">Why they ask: ${escapeHtml(q.why_they_ask)}</p><p>${escapeHtml(q.answer_tips)}</p></li>`)
+    .join("");
+  $("interview").hidden = !risks.length && !iq.length;
+
+  $("btn-copy").onclick = async () => {
+    await navigator.clipboard.writeText(r.resume_markdown);
+    $("btn-copy").textContent = "Copied ✓";
+  };
+  $("btn-docx").onclick = async () => {
+    const { markdownToDocxBytes } = await import("./docx-lite.js");
+    const blob = new Blob([markdownToDocxBytes(r.resume_markdown)], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "tailored-resume.docx" });
+    a.click();
+  };
+  $("btn-md").onclick = () => {
+    const blob = new Blob([r.resume_markdown], { type: "text/markdown" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "tailored-resume.md" });
+    a.click();
+  };
+  $("btn-print").onclick = () => window.print();
+  $("step-rewrite").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---------- helpers ----------
+async function post(path, body) {
+  const res = await fetch(API + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+  return data;
+}
+
+function save(state) { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function load() {
+  try { return JSON.parse(sessionStorage.getItem(STORE_KEY)); } catch { return null; }
+}
+
+function setLoading(on, text) {
+  $("loading").hidden = !on;
+  if (text) $("loading-text").textContent = text;
+  document.querySelectorAll("button.primary").forEach((b) => (b.disabled = on));
+  if (on) $("loading").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function showError(id, msg) { const el = $(id); el.textContent = msg; el.hidden = false; }
+function hideError(id) { $(id).hidden = true; }
+function clamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+
+function animateNumber(el, target) {
+  const end = clamp(target);
+  // Background tabs pause requestAnimationFrame, which left the score stuck at 0 after a reload.
+  if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = end;
+    return;
+  }
+  const start = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - start) / 700);
+    el.textContent = Math.round(end * p);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+// 极简 Markdown：标题、列表、粗体/斜体、段落；先转义再加标签，避免注入
+function markdownToHtml(md) {
+  const inline = (t) =>
+    escapeHtml(t)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|\W)\*(?!\s)(.+?)\*(?=\W|$)/g, "$1<em>$2</em>")
+      .replace(/\[TO FILL:([^\]]*)\]/g, '<mark>[TO FILL:$1]</mark>');
+  const out = [];
+  let inList = false;
+  for (const raw of md.split("\n")) {
+    const line = raw.trimEnd();
+    const li = line.match(/^\s*[-*•]\s+(.*)/);
+    if (li) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`<li>${inline(li[1])}</li>`);
+      continue;
+    }
+    if (inList) { out.push("</ul>"); inList = false; }
+    const h = line.match(/^(#{1,4})\s+(.*)/);
+    if (h) out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`);
+    else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (inList) out.push("</ul>");
+  return out.join("\n");
+}
+
+resumeAfterPayment();
