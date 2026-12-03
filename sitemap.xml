@@ -52,6 +52,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/law/privacy-code/"/>
   </url>
   <url>
+    <loc>https://statefinalhub.com/maori-health/te-tiriti/</loc>
+    <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/maori-health/te-tiriti/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/maori-health/te-tiriti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/maori-health/te-tiriti/"/>
+  </url>
+  <url>
     <loc>https://statefinalhub.com/practice/mock/</loc>
   </url>
   <url>
@@ -137,6 +143,12 @@
     <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/law/privacy-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/law/privacy-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/law/privacy-code/"/>
+  </url>
+  <url>
+    <loc>https://statefinalhub.com/zh/maori-health/te-tiriti/</loc>
+    <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/maori-health/te-tiriti/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/maori-health/te-tiriti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/maori-health/te-tiriti/"/>
   </url>
   <url>
     <loc>https://statefinalhub.com/zh/privacy/</loc>
