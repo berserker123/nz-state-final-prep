@@ -10,6 +10,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/about/"/>
   </url>
   <url>
+    <loc>https://statefinalhub.com/educators/</loc>
+    <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/educators/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/educators/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/educators/"/>
+  </url>
+  <url>
     <loc>https://statefinalhub.com/english/admission/</loc>
     <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/english/admission/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/english/admission/"/>
@@ -104,6 +110,12 @@
     <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/about/"/>
+  </url>
+  <url>
+    <loc>https://statefinalhub.com/zh/educators/</loc>
+    <xhtml:link rel="alternate" hreflang="en-NZ" href="https://statefinalhub.com/educators/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://statefinalhub.com/zh/educators/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://statefinalhub.com/educators/"/>
   </url>
   <url>
     <loc>https://statefinalhub.com/zh/english/admission/</loc>
