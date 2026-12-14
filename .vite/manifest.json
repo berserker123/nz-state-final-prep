@@ -1,6 +1,6 @@
 {
-  "_client-D2Yl0-0q.js": {
-    "file": "assets/client-D2Yl0-0q.js",
+  "_client-DzL0RFYr.js": {
+    "file": "assets/client-DzL0RFYr.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,12 +8,12 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-7jTsXciX.js",
+    "file": "assets/app-DuqrZjKb.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-D2Yl0-0q.js"
+      "_client-DzL0RFYr.js"
     ],
     "css": [
       "assets/app-DxaW5gVJ.css"
