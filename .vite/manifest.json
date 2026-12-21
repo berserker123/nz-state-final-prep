@@ -111,8 +111,8 @@
     "file": "assets/plus-jakarta-sans-latin-800-normal-CusIZhrK.woff2",
     "src": "../nz-state-final-prep/node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2"
   },
-  "_client-DNM9Vttx.js": {
-    "file": "assets/client-DNM9Vttx.js",
+  "_client-CjsHYFs0.js": {
+    "file": "assets/client-CjsHYFs0.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -120,12 +120,12 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-BhABJhIK.js",
+    "file": "assets/app-UyGQifrO.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DNM9Vttx.js"
+      "_client-CjsHYFs0.js"
     ],
     "css": [
       "assets/app-DxaW5gVJ.css"
