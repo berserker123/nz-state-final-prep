@@ -2,6 +2,7 @@
 // 跳转去 Stripe 付款前，把输入和诊断暂存在本标签页的 sessionStorage，付款回来后继续。
 const API = (window.RESUME_API_BASE || "").replace(/\/$/, "");
 const STORE_KEY = "resumeTool.v1";
+const MAX_FILE_MB = 3.5;
 const $ = (id) => document.getElementById(id);
 
 let resumeInput = null; // { kind: "pdf", base64, name } | { kind: "text", text, name }
@@ -29,7 +30,9 @@ drop.addEventListener("drop", (e) => {
 async function handleFile(file) {
   hideError("err-input");
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) return showError("err-input", "File is larger than 5 MB.");
+  // The file is kept in sessionStorage during payment. Browsers allow about 5 million characters there,
+  // and base64 adds a third, so 3.5 MB is the largest PDF that still leaves room for the results.
+  if (file.size > MAX_FILE_MB * 1024 * 1024) return showError("err-input", `File is larger than ${MAX_FILE_MB} MB. Please export a smaller PDF, or paste the text instead.`);
   const name = file.name.toLowerCase();
   try {
     if (name.endsWith(".pdf")) {
@@ -90,8 +93,9 @@ $("btn-diagnose").addEventListener("click", async () => {
   setLoading(true, "Reading your resume like a recruiter…");
   try {
     const { diagnosis } = await post("/api/diagnose", { resume, jd, company });
-    save({ resume, jd, company, diagnosis });
     renderDiagnosis(diagnosis);
+    // If this does not fit, also drop any earlier check, or the payment step would use the old resume.
+    if (!trySave({ resume, jd, company, diagnosis })) forget();
   } catch (e) {
     showError("err-input", e.message);
   } finally {
@@ -146,7 +150,8 @@ function renderDiagnosis(d) {
 $("btn-pay").addEventListener("click", async () => {
   hideError("err-pay");
   const state = load();
-  if (!state) return showError("err-pay", "Please run the free check first.");
+  // Also stops a second payment when only the finished result was kept (no resume left to rewrite).
+  if (!state?.resume) return showError("err-pay", "Your browser could not keep your resume for the payment step. Please paste the text and run the free check again.");
   state.answers = collectAnswers(state.diagnosis);
   state.notes = $("notes").value.trim();
   try {
@@ -202,10 +207,14 @@ async function resumeAfterPayment() {
       answers: state.answers || "",
       notes: state.notes || "",
     });
-    save({ ...state, rewrite, sessionId });
+    // Show the paid result first: a full or blocked browser store must never hide it.
     renderRewrite(rewrite, state.diagnosis.score);
+    if (!trySave({ ...state, rewrite, sessionId })) {
+      trySave({ jd: state.jd, company: state.company, diagnosis: state.diagnosis, rewrite, sessionId });
+    }
   } catch (e) {
-    showError("err-pay", `${e.message} If it keeps failing, refresh this page to retry. Your payment is safe.`);
+    // 409 = this payment is used up: refreshing cannot help, so do not suggest it.
+    showError("err-pay", e.status === 409 ? e.message : `${e.message} If it keeps failing, refresh this page to retry. Your payment is safe.`);
   } finally {
     setLoading(false);
   }
@@ -302,11 +311,13 @@ async function post(path, body) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+  if (!res.ok) throw Object.assign(new Error(data.error || `Request failed (${res.status}).`), { status: res.status });
   return data;
 }
 
 function save(state) { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function trySave(state) { try { save(state); return true; } catch { return false; } }
+function forget() { try { sessionStorage.removeItem(STORE_KEY); } catch { /* storage is blocked: nothing was kept */ } }
 function load() {
   try { return JSON.parse(sessionStorage.getItem(STORE_KEY)); } catch { return null; }
 }

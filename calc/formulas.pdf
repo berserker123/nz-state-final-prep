@@ -15,196 +15,198 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Length 6973 >>
+<< /Length 7308 >>
 stream
 BT
-/F2 8 Tf
-1 0 0 1 36 797.89 Tm
+/F2 7.75 Tf
+1 0 0 1 36 798.14 Tm
 (MEDICATION CALCULATION FORMULA SHEET) Tj
-1 0 0 1 36 788.13 Tm
+1 0 0 1 36 788.68 Tm
 (Written with AI and checked by a second AI from a different company. Not checked by a registered nurse.) Tj
-/F1 8 Tf
-1 0 0 1 36 778.37 Tm
+/F1 7.75 Tf
+1 0 0 1 36 779.23 Tm
 (Same calculation steps and rounding as the Part A practice questions. Keep full precision; round once, at the) Tj
-1 0 0 1 36 768.61 Tm
+1 0 0 1 36 769.77 Tm
 (final step. Numbers are arithmetic practice only, not dosing advice.) Tj
-1 0 0 1 36 758.85 Tm
-/F2 8 Tf
-1 0 0 1 36 749.09 Tm
+1 0 0 1 36 760.32 Tm
+/F2 7.75 Tf
+1 0 0 1 36 750.86 Tm
 (FORMULAS) Tj
-1 0 0 1 36 739.33 Tm
+1 0 0 1 36 741.41 Tm
 (Metric unit conversion  [Part A A1]) Tj
-/F1 8 Tf
-1 0 0 1 36 729.57 Tm
+/F1 7.75 Tf
+1 0 0 1 36 731.95 Tm
 (  y = x × k) Tj
-1 0 0 1 36 719.81 Tm
-(  x = starting amount; y = converted amount; k = 1000 when changing to the smaller unit, 1/1000 when changing) Tj
-1 0 0 1 36 710.05 Tm
-(  to the larger unit \(microgram<->mg, mg<->g, mL<->L\)) Tj
-1 0 0 1 36 700.29 Tm
+1 0 0 1 36 722.50 Tm
+(  x = starting amount; y = converted amount; k = 1000 when changing to the smaller unit, 1/1000 when changing to) Tj
+1 0 0 1 36 713.04 Tm
+(  the larger unit \(microgram<->mg, mg<->g, mL<->L\)) Tj
+1 0 0 1 36 703.59 Tm
 (  Rounding: Exact; no rounding) Tj
-/F2 8 Tf
-1 0 0 1 36 690.53 Tm
+/F2 7.75 Tf
+1 0 0 1 36 694.13 Tm
 (Oral liquid dose volume  [Part A A3]) Tj
-/F1 8 Tf
-1 0 0 1 36 680.77 Tm
+/F1 7.75 Tf
+1 0 0 1 36 684.68 Tm
 (  v = D × V ÷ S) Tj
-1 0 0 1 36 671.01 Tm
-(  D = prescribed dose \(mg\); S = stock strength \(mg\); V = stock volume \(mL\); v = volume to give \(mL\)) Tj
-1 0 0 1 36 661.25 Tm
+1 0 0 1 36 675.22 Tm
+(  D = prescribed dose \(mg\); S = stock strength \(mg\); V = stock volume \(mL\); v = volume to give \(mL\). D and S) Tj
+1 0 0 1 36 665.77 Tm
+(  must be in the same unit: convert first if they differ) Tj
+1 0 0 1 36 656.31 Tm
 (  Rounding: 1 decimal place at the final step \(half-up\)) Tj
-/F2 8 Tf
-1 0 0 1 36 651.49 Tm
+/F2 7.75 Tf
+1 0 0 1 36 646.86 Tm
 (Weight-based dose volume  [Part A A5]) Tj
-/F1 8 Tf
-1 0 0 1 36 641.73 Tm
+/F1 7.75 Tf
+1 0 0 1 36 637.40 Tm
 (  v = W × r ÷ \(N × C\)) Tj
-1 0 0 1 36 631.97 Tm
+1 0 0 1 36 627.95 Tm
 (  W = weight \(kg\); r = ordered rate \(mg/kg/day\); N = doses per day; C = concentration \(mg/mL\); v = volume per) Tj
-1 0 0 1 36 622.21 Tm
-(  dose \(mL\)) Tj
-1 0 0 1 36 612.45 Tm
+1 0 0 1 36 618.49 Tm
+(  dose \(mL\). r and C must use the same mass unit: convert first if they differ. If the order is per dose \(mg/kg) Tj
+1 0 0 1 36 609.04 Tm
+(  per dose\), do not divide by N) Tj
+1 0 0 1 36 599.58 Tm
 (  Rounding: 1 decimal place at the final step \(half-up\)) Tj
-/F2 8 Tf
-1 0 0 1 36 602.69 Tm
+/F2 7.75 Tf
+1 0 0 1 36 590.13 Tm
 (Infusion pump rate  [Part A A8]) Tj
-/F1 8 Tf
-1 0 0 1 36 592.93 Tm
+/F1 7.75 Tf
+1 0 0 1 36 580.67 Tm
 (  R = V ÷ t) Tj
-1 0 0 1 36 583.17 Tm
+1 0 0 1 36 571.22 Tm
 (  V = total volume \(mL\); t = time \(hours\); R = pump rate \(mL/h\)) Tj
-1 0 0 1 36 573.41 Tm
-(  Rounding: Whole number at the final step \(half-up\). The volumes in Part A items divide exactly, so the rate) Tj
-1 0 0 1 36 563.65 Tm
-(  is already a whole number) Tj
-/F2 8 Tf
-1 0 0 1 36 553.89 Tm
+1 0 0 1 36 561.76 Tm
+(  Rounding: Whole number at the final step \(half-up\). The volumes in Part A items divide exactly, so the rate is) Tj
+1 0 0 1 36 552.31 Tm
+(  already a whole number) Tj
+/F2 7.75 Tf
+1 0 0 1 36 542.85 Tm
 (Tablet count  [Part A A10]) Tj
-/F1 8 Tf
-1 0 0 1 36 544.13 Tm
+/F1 7.75 Tf
+1 0 0 1 36 533.40 Tm
 (  n = D ÷ S) Tj
-1 0 0 1 36 534.37 Tm
+1 0 0 1 36 523.94 Tm
 (  D = prescribed dose \(mg\); S = strength of one tablet \(mg\), same unit as D; n = number of tablets) Tj
-1 0 0 1 36 524.61 Tm
-(  Rounding: Exact; no rounding. Part A items come to whole tablets, or to a half tablet only where the) Tj
-1 0 0 1 36 514.85 Tm
-(  question says the tablet can be halved) Tj
-/F2 8 Tf
-1 0 0 1 36 505.09 Tm
+1 0 0 1 36 514.49 Tm
+(  Rounding: Exact; no rounding. Part A items come to whole tablets, or to a half tablet only where the question) Tj
+1 0 0 1 36 505.03 Tm
+(  says the tablet can be halved) Tj
+/F2 7.75 Tf
+1 0 0 1 36 495.58 Tm
 (Gravity drip rate  [Part A A11]) Tj
-/F1 8 Tf
-1 0 0 1 36 495.33 Tm
+/F1 7.75 Tf
+1 0 0 1 36 486.12 Tm
 (  R = V × F ÷ \(h × 60\)) Tj
-1 0 0 1 36 485.57 Tm
+1 0 0 1 36 476.67 Tm
 (  V = total volume \(mL\); F = drop factor on the giving set \(drops/mL\); h = time \(hours\); R = drip rate) Tj
-1 0 0 1 36 475.81 Tm
+1 0 0 1 36 467.21 Tm
 (  \(drops/min\)) Tj
-1 0 0 1 36 466.05 Tm
+1 0 0 1 36 457.76 Tm
 (  Rounding: Whole number at the final step \(half-up\)) Tj
-1 0 0 1 36 456.29 Tm
-/F2 8 Tf
-1 0 0 1 36 446.53 Tm
+1 0 0 1 36 448.30 Tm
+/F2 7.75 Tf
+1 0 0 1 36 438.85 Tm
 (WORKED EXAMPLES) Tj
-/F1 8 Tf
-1 0 0 1 36 436.77 Tm
+/F1 7.75 Tf
+1 0 0 1 36 429.39 Tm
 (Metric unit conversion 1: Convert 75 microgram to mg.) Tj
-/F2 8 Tf
-1 0 0 1 36 427.01 Tm
+/F2 7.75 Tf
+1 0 0 1 36 419.94 Tm
 (  75 ÷ 1000 = 0.075 mg  =>  0.075 mg) Tj
-/F1 8 Tf
-1 0 0 1 36 417.25 Tm
+/F1 7.75 Tf
+1 0 0 1 36 410.48 Tm
 (Metric unit conversion 2: Convert 4 g to mg.) Tj
-/F2 8 Tf
-1 0 0 1 36 407.49 Tm
+/F2 7.75 Tf
+1 0 0 1 36 401.03 Tm
 (  4 × 1000 = 4000 mg  =>  4000 mg) Tj
-/F1 8 Tf
-1 0 0 1 36 397.73 Tm
-(Oral liquid dose volume 1: Stock is paracetamol oral suspension 120 mg in 5 mL \(strength as listed in the) Tj
-1 0 0 1 36 387.97 Tm
-(Junior Parapaed data sheet\). The dose of 180 mg is chosen for the arithmetic only.) Tj
-/F2 8 Tf
-1 0 0 1 36 378.21 Tm
+/F1 7.75 Tf
+1 0 0 1 36 391.57 Tm
+(Oral liquid dose volume 1: Stock is paracetamol oral suspension 120 mg in 5 mL \(strength as listed in the Junior) Tj
+1 0 0 1 36 382.12 Tm
+(Parapaed data sheet\). The dose of 180 mg is chosen for the arithmetic only.) Tj
+/F2 7.75 Tf
+1 0 0 1 36 372.66 Tm
 (  180 × 5 ÷ 120 = 7.5 -> 7.5 mL  =>  7.5 mL) Tj
-/F1 8 Tf
-1 0 0 1 36 368.45 Tm
-(Oral liquid dose volume 2: Same stock strength, dose 150 mg. This one shows half-up rounding at the final) Tj
-1 0 0 1 36 358.69 Tm
-(step.) Tj
-/F2 8 Tf
-1 0 0 1 36 348.93 Tm
+/F1 7.75 Tf
+1 0 0 1 36 363.21 Tm
+(Oral liquid dose volume 2: Same stock strength, dose 150 mg. This one shows half-up rounding at the final step.) Tj
+/F2 7.75 Tf
+1 0 0 1 36 353.75 Tm
 (  150 × 5 ÷ 120 = 6.25 -> 6.3 mL  =>  6.3 mL) Tj
-/F1 8 Tf
-1 0 0 1 36 339.17 Tm
-(Weight-based dose volume 1: Fictional medicine: 24 mg/mL, ordered 60 mg/kg/day in 4 equal doses, child weighs) Tj
-1 0 0 1 36 329.41 Tm
-(12 kg. Rates here are made up for the arithmetic.) Tj
-/F2 8 Tf
-1 0 0 1 36 319.65 Tm
+/F1 7.75 Tf
+1 0 0 1 36 344.30 Tm
+(Weight-based dose volume 1: Fictional medicine: 24 mg/mL, ordered 60 mg/kg/day in 4 equal doses, child weighs 12) Tj
+1 0 0 1 36 334.84 Tm
+(kg. Rates here are made up for the arithmetic.) Tj
+/F2 7.75 Tf
+1 0 0 1 36 325.39 Tm
 (  12 × 60 ÷ \(4 × 24\) = 720 ÷ 96 = 7.5 -> 7.5 mL  =>  7.5 mL) Tj
-/F1 8 Tf
-1 0 0 1 36 309.89 Tm
+/F1 7.75 Tf
+1 0 0 1 36 315.93 Tm
 (Infusion pump rate 1: Infuse 1000 mL of IV fluid over 8 hours by volumetric pump.) Tj
-/F2 8 Tf
-1 0 0 1 36 300.13 Tm
+/F2 7.75 Tf
+1 0 0 1 36 306.48 Tm
 (  1000 ÷ 8 = 125 -> 125 mL/h  =>  125 mL/h) Tj
-/F1 8 Tf
-1 0 0 1 36 290.37 Tm
+/F1 7.75 Tf
+1 0 0 1 36 297.02 Tm
 (Infusion pump rate 2: Infuse 600 mL of IV fluid over 4 hours by volumetric pump.) Tj
-/F2 8 Tf
-1 0 0 1 36 280.61 Tm
+/F2 7.75 Tf
+1 0 0 1 36 287.57 Tm
 (  600 ÷ 4 = 150 -> 150 mL/h  =>  150 mL/h) Tj
-/F1 8 Tf
-1 0 0 1 36 270.85 Tm
-(Tablet count 1: Stock is paracetamol 500 mg tablets. Each tablet can be halved along its break line) Tj
-1 0 0 1 36 261.09 Tm
-(\(Paracetamol \(Noumed\) data sheet\). The dose of 750 mg is chosen for the arithmetic only.) Tj
-/F2 8 Tf
-1 0 0 1 36 251.33 Tm
+/F1 7.75 Tf
+1 0 0 1 36 278.11 Tm
+(Tablet count 1: Stock is paracetamol 500 mg tablets. Each tablet can be halved along its break line \(Paracetamol) Tj
+1 0 0 1 36 268.66 Tm
+(\(Noumed\) data sheet\). The dose of 750 mg is chosen for the arithmetic only.) Tj
+/F2 7.75 Tf
+1 0 0 1 36 259.20 Tm
 (  750 ÷ 500 = 1.5 tablets  =>  1.5 tablets) Tj
-/F1 8 Tf
-1 0 0 1 36 241.57 Tm
+/F1 7.75 Tf
+1 0 0 1 36 249.75 Tm
 (Gravity drip rate 1: Run 1000 mL of IV fluid by gravity over 6 hours. The giving set is labelled 20 drops/mL.) Tj
-/F2 8 Tf
-1 0 0 1 36 231.81 Tm
+/F2 7.75 Tf
+1 0 0 1 36 240.29 Tm
 (  1000 × 20 ÷ \(6 × 60\) = 20000 ÷ 360 ~ 55.555556 -> 56 drops/min  =>  56 drops/min) Tj
-/F1 8 Tf
-1 0 0 1 36 222.05 Tm
-/F2 8 Tf
-1 0 0 1 36 212.29 Tm
+/F1 7.75 Tf
+1 0 0 1 36 230.84 Tm
+/F2 7.75 Tf
+1 0 0 1 36 221.38 Tm
 (SOURCES \(strengths and drop factor used in the examples only\)) Tj
-/F1 8 Tf
-1 0 0 1 36 202.53 Tm
-(Junior Parapaed \(paracetamol 120 mg/5 mL oral suspension\) data sheet, Medsafe. Product strength used in the) Tj
-1 0 0 1 36 192.77 Tm
-(dose volume examples only. Version/as-of 2025-08-01.) Tj
-1 0 0 1 36 183.01 Tm
+/F1 7.75 Tf
+1 0 0 1 36 211.93 Tm
+(Junior Parapaed \(paracetamol 120 mg/5 mL oral suspension\) data sheet, Medsafe. Product strength used in the dose) Tj
+1 0 0 1 36 202.47 Tm
+(volume examples only. Version/as-of 2025-08-01.) Tj
+1 0 0 1 36 193.02 Tm
 (  https://www.medsafe.govt.nz/profs/datasheet/J/JuniorParapaedSusp.pdf) Tj
-1 0 0 1 36 173.25 Tm
+1 0 0 1 36 183.56 Tm
 (Paracetamol \(Noumed\) 500 mg uncoated tablets data sheet, Medsafe. Tablet strength and break line used in the) Tj
-1 0 0 1 36 163.49 Tm
+1 0 0 1 36 174.11 Tm
 (tablet count example only. Version/as-of 2026-01-22.) Tj
-1 0 0 1 36 153.73 Tm
+1 0 0 1 36 164.65 Tm
 (  https://www.medsafe.govt.nz/profs/datasheet/p/paracetamolpharmacaretab.pdf) Tj
-1 0 0 1 36 143.97 Tm
-(Neo-Synephrine 1% injection data sheet, Medsafe. 20 drops per mL conversion, used as the drop factor in the) Tj
-1 0 0 1 36 134.21 Tm
-(drip rate example only. Version/as-of 2021-08-23.) Tj
-1 0 0 1 36 124.45 Tm
+1 0 0 1 36 155.20 Tm
+(Neo-Synephrine 1% injection data sheet, Medsafe. 20 drops per mL conversion, used as the drop factor in the drip) Tj
+1 0 0 1 36 145.74 Tm
+(rate example only. Version/as-of 2021-08-23.) Tj
+1 0 0 1 36 136.29 Tm
 (  https://www.medsafe.govt.nz/profs/datasheet/n/Neosynephrineinj.pdf) Tj
-1 0 0 1 36 114.69 Tm
+1 0 0 1 36 126.83 Tm
 (This sheet does not cover New Zealand rules for writing doses safely.) Tj
-1 0 0 1 36 104.93 Tm
-1 0 0 1 36 95.17 Tm
-(Independent educational study tool not affiliated with, endorsed by, or sponsored by the Nursing Council of) Tj
-1 0 0 1 36 85.41 Tm
-(New Zealand \(NCNZ\).) Tj
-1 0 0 1 36 75.65 Tm
+1 0 0 1 36 117.38 Tm
+1 0 0 1 36 107.92 Tm
+(Independent educational study tool not affiliated with, endorsed by, or sponsored by the Nursing Council of New) Tj
+1 0 0 1 36 98.47 Tm
+(Zealand \(NCNZ\).) Tj
+1 0 0 1 36 89.01 Tm
 (Strictly for academic exam preparation; never use for real clinical patient dosing or ward decisions.) Tj
-1 0 0 1 36 65.89 Tm
-(In clinical settings, check medicine information against the New Zealand Formulary \(NZF\) and local policy.) Tj
-1 0 0 1 36 56.13 Tm
-(Also not affiliated with Health New Zealand | Te Whatu Ora or any tertiary nursing institution.) Tj
-1 0 0 1 36 46.37 Tm
+1 0 0 1 36 79.56 Tm
+(In clinical settings, check medicine information against the New Zealand Formulary \(NZF\) and local policy. Also) Tj
+1 0 0 1 36 70.10 Tm
+(not affiliated with Health New Zealand | Te Whatu Ora or any tertiary nursing institution.) Tj
+1 0 0 1 36 60.65 Tm
 (Review status: AI-reviewed, not RN-reviewed. Last checked 2026-12-24.) Tj
 ET
 endstream
@@ -221,9 +223,9 @@ xref
 0000000257 00000 n 
 0000000352 00000 n 
 0000000452 00000 n 
-0000007477 00000 n 
+0000007812 00000 n 
 trailer
 << /Size 8 /Root 1 0 R /Info 7 0 R >>
 startxref
-7589
+7924
 %%EOF
