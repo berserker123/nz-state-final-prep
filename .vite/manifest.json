@@ -1,6 +1,6 @@
 {
-  "_client-8QTa3wBY.js": {
-    "file": "assets/client-8QTa3wBY.js",
+  "_client-J4MPPCRo.js": {
+    "file": "assets/client-J4MPPCRo.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,15 +8,15 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-DKBpUpa_.js",
+    "file": "assets/app-Bd6pvlyC.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-8QTa3wBY.js"
+      "_client-J4MPPCRo.js"
     ],
     "css": [
-      "assets/app-M7Jv14q9.css"
+      "assets/app-nBgHv87d.css"
     ],
     "assets": [
       "assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2",
