@@ -37,7 +37,7 @@ textarea:focus, input:focus { outline: 2px solid var(--teal); border-color: tran
 button { font: inherit; cursor: pointer; }
 .primary { width: 100%; background: var(--teal); color: #fff; border: 0; border-radius: 10px; padding: .85rem 1rem; font-weight: 700; font-size: 1rem; }
 .primary:disabled { opacity: .55; cursor: progress; }
-.actions button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .45rem .8rem; margin-right: .4rem; }
+.actions button, .profile button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .45rem .8rem; margin-right: .4rem; }
 .error { color: var(--red); font-weight: 600; }
 .small, .hint { font-size: .85rem; color: var(--muted); }
 .score-row { display: flex; gap: 1.1rem; align-items: center; }
@@ -63,6 +63,10 @@ button { font: inherit; cursor: pointer; }
 .resume h3 { font-size: .98rem; margin: .9rem 0 .3rem; } .resume p { margin: .25rem 0; } .resume ul { margin: .3rem 0; padding-left: 1.2rem; }
 mark { background: #fef3c7; color: var(--amber); border-radius: 4px; padding: 0 .2rem; }
 .change { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; margin: .5rem 0; font-size: .9rem; }
+.profile { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; margin: .5rem 0; font-size: .92rem; }
+.profile p { margin: .25rem 0; }
+.profile button { float: right; margin: 0; padding: .2rem .6rem; }
+.hint span[lang] { display: block; margin-top: .25rem; }
 .change .before { color: var(--muted); text-decoration: line-through; margin: 0 0 .3rem; }
 .change .after { margin: 0 0 .3rem; font-weight: 500; }
 .loading { text-align: center; }

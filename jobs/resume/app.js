@@ -148,6 +148,7 @@ $("btn-pay").addEventListener("click", async () => {
   const state = load();
   if (!state) return showError("err-pay", "Please run the free check first.");
   state.answers = collectAnswers(state.diagnosis);
+  state.notes = $("notes").value.trim();
   try {
     save(state); // 付款回来后还要用
   } catch {
@@ -199,6 +200,7 @@ async function resumeAfterPayment() {
       company: state.company,
       diagnosis: state.diagnosis,
       answers: state.answers || "",
+      notes: state.notes || "",
     });
     save({ ...state, rewrite, sessionId });
     renderRewrite(rewrite, state.diagnosis.score);
@@ -213,6 +215,7 @@ function restoreInputs(state) {
   $("jd").value = state.jd || "";
   $("company").value = state.company || "";
   $("consent").checked = true;
+  $("notes").value = state.notes || "";
   if (state.resume?.kind === "text" && state.resume.name === "pasted") {
     document.querySelector('.tab[data-tab="paste"]').click();
     $("resume-text").value = state.resume.text;
@@ -243,6 +246,20 @@ function renderRewrite(r, oldScore) {
     .map((s) => `<li><strong>${escapeHtml(s.section)}</strong><span>${escapeHtml(s.problem)}</span><span class="muted">Fixed: ${escapeHtml(s.fix)}</span></li>`)
     .join("");
   $("gaps").innerHTML = r.gaps_not_added.map((g) => `<li>${escapeHtml(g)}</li>`).join("") || "<li>None</li>";
+  // Added 2026-12-24; older saved results may not have it.
+  const versions = [["Short", "short"], ["Standard", "standard"], ["Keyword-rich", "keyword"]]
+    .map(([label, key]) => [label, r.profile_options?.[key]])
+    .filter(([, text]) => text);
+  $("profiles").innerHTML = versions
+    .map(([label, text]) => `<div class="profile"><p><strong>${label}</strong> <button type="button">Copy</button></p>${markdownToHtml(text)}</div>`)
+    .join("");
+  $("profiles").querySelectorAll("button").forEach((b, i) => {
+    b.onclick = async () => {
+      await navigator.clipboard.writeText(versions[i][1]);
+      b.textContent = "Copied ✓";
+    };
+  });
+  $("profiles-box").hidden = !versions.length;
   // Fields added 2026-12-04; older saved results may not have them.
   $("summary-zh").textContent = r.summary_zh || "";
   $("summary-zh-box").hidden = !r.summary_zh;

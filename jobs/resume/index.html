@@ -92,12 +92,18 @@
         <ul class="ticks">
           <li>Experience rewritten with the Google XYZ formula, keywords woven in where they're true</li>
           <li>ATS + "200 resumes in a row" skim test, with fixes applied</li>
+          <li>Your rough notes turned into resume bullets, and 3 profile versions to choose from</li>
           <li>New match score, before/after changes, Word download</li>
           <li>Interview risk check and 8 likely interview questions with answer tips</li>
           <li>Plain-Chinese explanation of the changes 中文改动说明</li>
         </ul>
         <p class="hint">Answer these first so the rewrite can use real numbers. Nothing is made up; anything missing becomes a <code>[TO FILL]</code> placeholder.</p>
         <div id="questions"></div>
+        <label class="field">Rough notes about your placements or jobs <small>(optional, English or Chinese)</small>
+          <textarea id="notes" rows="5" maxlength="4000" placeholder="e.g. 8 weeks surgical ward, 4 patients a shift, wound care, handover with ISBAR"></textarea>
+        </label>
+        <p class="hint">Write them any way you like; the rewrite turns them into resume bullets in the same language as your resume. Do not include patient names or details that could identify a patient.
+          <span lang="zh-Hans">可以用中文随手写实习或工作经历，改写时会按你简历的语言（例如英文）整理成要点。请不要写病人姓名或任何能认出病人的信息。</span></p>
         <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
         <p class="small">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
         <p class="small" id="refund-note">If the rewrite fails or you lose your result, email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days and we will give you one free redo for that payment. This does not affect your rights under the Consumer Guarantees Act 1993.
@@ -124,6 +130,12 @@
       <div id="summary-zh-box" class="zh-box" lang="zh-Hans" hidden>
         <h3>改动说明（中文）</h3>
         <p id="summary-zh"></p>
+      </div>
+
+      <div id="profiles-box" hidden>
+        <h3>Choose your profile <span class="zh-inline">个人简介 3 个版本</span></h3>
+        <p class="hint">The resume above uses the standard version. Copy another one over it if it suits you better.</p>
+        <div id="profiles"></div>
       </div>
 
       <h3>What changed</h3>
