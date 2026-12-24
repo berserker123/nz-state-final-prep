@@ -2,11 +2,15 @@
 // 跳转去 Stripe 付款前，把输入和诊断暂存在本标签页的 sessionStorage，付款回来后继续。
 const API = (window.RESUME_API_BASE || "").replace(/\/$/, "");
 const STORE_KEY = "resumeTool.v1";
+// Finished paid rewrites by Stripe session, kept apart so that a new free check cannot overwrite them.
+const PAID_KEY = "resumeTool.paid.v1";
 const MAX_FILE_MB = 3.5;
 const $ = (id) => document.getElementById(id);
 
 let resumeInput = null; // { kind: "pdf", base64, name } | { kind: "text", text, name }
 let activeTab = "upload";
+let pendingSession = null; // paid, but no rewrite delivered yet: the button must retry, never charge again
+const PAY_LABEL = $("btn-pay").innerHTML;
 
 // ---------- tabs & file input ----------
 document.querySelectorAll(".tab").forEach((btn) =>
@@ -94,6 +98,7 @@ $("btn-diagnose").addEventListener("click", async () => {
   try {
     const { diagnosis } = await post("/api/diagnose", { resume, jd, company });
     renderDiagnosis(diagnosis);
+    updatePayButton();
     // If this does not fit, also drop any earlier check, or the payment step would use the old resume.
     if (!trySave({ resume, jd, company, diagnosis })) forget();
   } catch (e) {
@@ -152,13 +157,20 @@ $("btn-pay").addEventListener("click", async () => {
   const state = load();
   // Also stops a second payment when only the finished result was kept (no resume left to rewrite).
   if (!state?.resume) return showError("err-pay", "Your browser could not keep your resume for the payment step. Please paste the text and run the free check again.");
-  state.answers = collectAnswers(state.diagnosis);
+  // The rewrite uses the checked version, and a payment is locked to its job ad: never sell the old one by mistake.
+  if (inputsChanged(state)) {
+    return showError("err-pay", "You changed your resume or the job ad after the free check. Please run the free check again, so the rewrite uses the new version. 简历或招聘广告改过了，请先重新做一次免费检查。");
+  }
+  state.company = $("company").value.trim();
+  // After a reload the answer boxes are empty again; keep the answers given before payment.
+  state.answers = collectAnswers(state.diagnosis) || state.answers || "";
   state.notes = $("notes").value.trim();
   try {
     save(state); // 付款回来后还要用
   } catch {
     return showError("err-pay", "Your file is too large to keep during payment. Please paste the resume text instead.");
   }
+  if (pendingSession) return runRewrite(pendingSession, state);
   setLoading(true, "Opening secure payment…");
   try {
     const { url } = await post("/api/checkout", {});
@@ -168,6 +180,18 @@ $("btn-pay").addEventListener("click", async () => {
     showError("err-pay", e.message);
   }
 });
+
+function inputsChanged(state) {
+  const now = currentResume();
+  const resumeChanged = now && (now.kind !== state.resume.kind || now.text !== state.resume.text || now.base64 !== state.resume.base64);
+  return Boolean(resumeChanged) || $("jd").value.trim() !== state.jd;
+}
+
+/** "done" = this check already has its paid rewrite, so there is nothing left to buy. */
+function updatePayButton(done = false) {
+  $("btn-pay").hidden = done;
+  $("btn-pay").innerHTML = pendingSession ? "Try the rewrite again (already paid)" : PAY_LABEL;
+}
 
 function collectAnswers(diagnosis) {
   return [...document.querySelectorAll("#questions textarea")]
@@ -188,14 +212,32 @@ async function resumeAfterPayment() {
   }
   const sessionId = params.get("paid");
   if (!sessionId) return;
+  const paid = loadPaid()[sessionId];
+  if (paid) {
+    if (state?.diagnosis) {
+      restoreInputs(state);
+      renderDiagnosis(state.diagnosis);
+      updatePayButton(state.sessionId === sessionId);
+    }
+    return renderRewrite(paid.rewrite, paid.score);
+  }
   if (!state?.diagnosis) {
     showError("err-input", "Payment received, but this tab lost your resume. Email adminstatefinalhub@gmail.com with your Stripe receipt within 7 days and we will give you one free redo.");
     return;
   }
   restoreInputs(state);
   renderDiagnosis(state.diagnosis);
-  if (state.rewrite && state.sessionId === sessionId) return renderRewrite(state.rewrite, state.diagnosis.score);
+  if (state.rewrite && state.sessionId === sessionId) {
+    updatePayButton(true);
+    return renderRewrite(state.rewrite, state.diagnosis.score);
+  }
+  await runRewrite(sessionId, state);
+}
 
+async function runRewrite(sessionId, state) {
+  hideError("err-pay");
+  pendingSession = sessionId;
+  updatePayButton();
   setLoading(true, "Rewriting your resume… this can take a minute or two.");
   try {
     const { rewrite } = await post("/api/rewrite", {
@@ -209,12 +251,19 @@ async function resumeAfterPayment() {
     });
     // Show the paid result first: a full or blocked browser store must never hide it.
     renderRewrite(rewrite, state.diagnosis.score);
-    if (!trySave({ ...state, rewrite, sessionId })) {
-      trySave({ jd: state.jd, company: state.company, diagnosis: state.diagnosis, rewrite, sessionId });
+    pendingSession = null;
+    updatePayButton(true);
+    const result = { rewrite, score: state.diagnosis.score };
+    trySave({ ...state, sessionId });
+    if (!trySavePaid(sessionId, result)) {
+      trySave({ jd: state.jd, company: state.company, diagnosis: state.diagnosis, sessionId });
+      trySavePaid(sessionId, result);
     }
   } catch (e) {
-    // 409 = this payment is used up: refreshing cannot help, so do not suggest it.
-    showError("err-pay", e.status === 409 ? e.message : `${e.message} If it keeps failing, refresh this page to retry. Your payment is safe.`);
+    // 409 = this payment is used up: retrying cannot help, so do not suggest it.
+    if (e.status === 409) pendingSession = null;
+    updatePayButton();
+    showError("err-pay", e.status === 409 ? e.message : `${e.message} Your payment is safe: press the button above to try again. You will not be charged again. 付款有效，点上面的按钮重试即可，不会再次收费。`);
   } finally {
     setLoading(false);
   }
@@ -317,6 +366,15 @@ async function post(path, body) {
 
 function save(state) { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 function trySave(state) { try { save(state); return true; } catch { return false; } }
+function loadPaid() {
+  try { return JSON.parse(sessionStorage.getItem(PAID_KEY)) || {}; } catch { return {}; }
+}
+function trySavePaid(sessionId, result) {
+  try {
+    sessionStorage.setItem(PAID_KEY, JSON.stringify({ ...loadPaid(), [sessionId]: result }));
+    return true;
+  } catch { return false; }
+}
 function forget() { try { sessionStorage.removeItem(STORE_KEY); } catch { /* storage is blocked: nothing was kept */ } }
 function load() {
   try { return JSON.parse(sessionStorage.getItem(STORE_KEY)); } catch { return null; }
