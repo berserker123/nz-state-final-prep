@@ -105,10 +105,30 @@
         </label>
         <p class="hint" data-t="notesHint">Write them any way you like; the rewrite turns them into resume bullets in the same language as your resume. Do not include patient names or details that could identify a patient.
           <span lang="zh-Hans">可以用中文随手写实习或工作经历，改写时会按你简历的语言（例如英文）整理成要点。请不要写病人姓名或任何能认出病人的信息。</span></p>
-        <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
-        <p class="small" data-t="payNote">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
-        <p class="small" id="refund-note" data-t="refund">If the rewrite fails or you lose your result, email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days and we will give you one free redo for that payment. This does not affect your rights under the Consumer Guarantees Act 1993.
-          <span lang="zh-Hans">如果改写失败或结果丢失，请在 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，每笔付款可以免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
+        <form id="free-box" novalidate hidden>
+          <!-- A ticket: the stub tears off a little once the email is filled in. -->
+          <p class="free-stub"><span data-t="freeHead">Free for a limited time</span> <b>NZ$0</b> <s>NZ$9.99</s></p>
+          <div class="free-body">
+          <div class="free-row">
+            <label class="sr-only" for="email" data-t="email">Your email</label>
+            <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" data-t-ph="phEmail" placeholder="Your email">
+            <button id="btn-free" class="primary" type="submit" data-t="free">Get my free rewrite</button>
+          </div>
+          <p class="error" id="err-free" role="alert" hidden></p>
+          <label class="consent">
+            <input type="checkbox" id="updates">
+            <span data-t="updates">Email me to ask how it went and to tell me about new features. I can stop these at any time.</span>
+          </label>
+          <p class="small" data-t="freeNote">One free rewrite per email, while places last. We keep your address for up to 12 months. <a href="/privacy/" target="_blank">Privacy</a></p>
+          </div>
+        </form>
+        <details id="pay-box" open>
+          <summary data-t="payInstead" hidden>Pay or use a code</summary>
+          <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
+          <p class="small" data-t="payNote">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
+          <p class="small" id="refund-note" data-t="refund">If the rewrite fails or you lose your result, email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days and we will give you one free redo for that payment. This does not affect your rights under the Consumer Guarantees Act 1993.
+            <span lang="zh-Hans">如果改写失败或结果丢失，请在 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，每笔付款可以免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
+        </details>
         <p class="error" id="err-pay" hidden></p>
       </div>
     </section>
@@ -155,6 +175,15 @@
         <ol id="iq" class="iq"></ol>
       </div>
     </section>
+
+    <!-- After a free rewrite only -->
+    <form id="report-box" class="card" novalidate hidden>
+      <h2><label for="report" data-t="reportHead">How did it go? Tell us and get one more free rewrite, while places last</label></h2>
+      <textarea id="report" rows="4" maxlength="2000" data-t-ph="phReport" placeholder="What helped, what was wrong or missing? Please leave out names and patient details."></textarea>
+      <p class="error" id="err-report" role="alert" hidden></p>
+      <button id="btn-report" class="primary" type="submit" data-t="send">Send</button>
+    </form>
+    <p id="report-thanks" class="card" role="status" hidden></p>
 
     <section id="loading" class="card loading" hidden>
       <div class="spinner"></div>

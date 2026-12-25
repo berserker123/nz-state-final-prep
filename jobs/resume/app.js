@@ -11,6 +11,8 @@ const $ = (id) => document.getElementById(id);
 
 let resumeInput = null; // { kind: "pdf", base64, name } | { kind: "text", text, name }
 let activeTab = "upload";
+const freeBox = $("free-box"); // missing in a cached older index.html
+let offerFree = false; // the server says a rewrite can be had for an email address
 let pendingSession = null; // paid, but no rewrite delivered yet: the button must retry, never charge again
 
 // ---------- tabs & file input ----------
@@ -97,11 +99,12 @@ $("btn-diagnose").addEventListener("click", async () => {
   const company = $("company").value.trim();
   setLoading(true, "loadingCheck", "waitCheck");
   try {
-    const { diagnosis } = await post("/api/diagnose", { resume, jd, company, lang: getLang() });
+    const { diagnosis, free } = await post("/api/diagnose", { resume, jd, company, lang: getLang() });
     renderDiagnosis(diagnosis);
+    offerFree = Boolean(free && freeBox);
     updatePayButton();
     // If this does not fit, also drop any earlier check, or the payment step would use the old resume.
-    if (!trySave({ resume, jd, company, diagnosis })) forget();
+    if (!trySave({ resume, jd, company, diagnosis, free: offerFree })) forget();
   } catch (e) {
     showError("err-input", "server", e.message);
   } finally {
@@ -154,33 +157,73 @@ function renderDiagnosis(d) {
 
 // ---------- step 2 → Stripe ----------
 $("btn-pay").addEventListener("click", async () => {
+  const state = keepInputs("err-pay", { report: false });
+  if (!state) return;
+  if (pendingSession) return runRewrite(pendingSession, state);
+  try {
+    window.location.href = (await openCheckout("/api/checkout", {})).url;
+  } catch (e) {
+    showError("err-pay", "server", e.message);
+  }
+});
+
+freeBox?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if ($("btn-free").disabled) return;
+  const email = $("email").value.trim();
+  if (!email || !$("email").checkValidity()) {
+    showError("err-free", "needEmail");
+    return $("email").focus();
+  }
+  const state = keepInputs("err-free", { email, updates: $("updates").checked });
+  if (!state) return;
+  try {
+    const { url, report } = await openCheckout("/api/free", { email, updates: state.updates, lang: getLang() });
+    trySave({ ...state, report });
+    window.location.href = url;
+  } catch (e) {
+    if (e.status !== 410) return showError("err-free", "server", e.message);
+    // The offer is over: go back to the normal payment button.
+    offerFree = false;
+    trySave({ ...state, free: false });
+    updatePayButton();
+    showError("err-pay", "server", e.message);
+  }
+});
+
+async function openCheckout(path, body) {
+  setLoading(true, "loadingPay");
+  try {
+    return await post(path, body);
+  } catch (e) {
+    setLoading(false);
+    throw e;
+  }
+}
+
+/** Keeps everything the rewrite needs for the way back from Stripe. Returns null after showing why it cannot. */
+function keepInputs(errorId, extra) {
   hideError("err-pay");
+  if (freeBox) hideError("err-free");
   const state = load();
   // Also stops a second payment when only the finished result was kept (no resume left to rewrite).
-  if (!state?.resume) return showError("err-pay", "noResumeKept");
+  if (!state?.resume) return showError(errorId, "noResumeKept");
   // The rewrite uses the checked version, and a payment is locked to its job ad: never sell the old one by mistake.
   if (inputsChanged(state)) {
-    return showError("err-pay", "inputsChanged");
+    return showError(errorId, "inputsChanged");
   }
   state.company = $("company").value.trim();
   // After a reload the answer boxes are empty again; keep the answers given before payment.
   state.answers = collectAnswers(state.diagnosis) || state.answers || "";
   state.notes = $("notes").value.trim();
+  Object.assign(state, extra);
   try {
     save(state); // 付款回来后还要用
   } catch {
-    return showError("err-pay", "tooLargeToKeep");
+    return showError(errorId, "tooLargeToKeep");
   }
-  if (pendingSession) return runRewrite(pendingSession, state);
-  setLoading(true, "loadingPay");
-  try {
-    const { url } = await post("/api/checkout", {});
-    window.location.href = url;
-  } catch (e) {
-    setLoading(false);
-    showError("err-pay", "server", e.message);
-  }
-});
+  return state;
+}
 
 function inputsChanged(state) {
   const now = currentResume();
@@ -190,7 +233,15 @@ function inputsChanged(state) {
 
 /** "done" = this check already has its paid rewrite, so there is nothing left to buy. */
 function updatePayButton(done = false) {
+  const free = offerFree && !pendingSession && !done;
+  if (freeBox) freeBox.hidden = !free;
   $("btn-pay").hidden = done;
+  // While the free offer is on, paying is folded away behind one line.
+  const payBox = $("pay-box");
+  if (payBox) {
+    payBox.open = !free;
+    payBox.firstElementChild.hidden = !free;
+  }
   say($("btn-pay"), pendingSession ? "payRetry" : "pay");
 }
 
@@ -209,6 +260,7 @@ async function resumeAfterPayment() {
   if (params.get("cancelled") && state?.diagnosis) {
     restoreInputs(state);
     renderDiagnosis(state.diagnosis);
+    updatePayButton();
     return;
   }
   const sessionId = params.get("paid");
@@ -220,7 +272,8 @@ async function resumeAfterPayment() {
       renderDiagnosis(state.diagnosis);
       updatePayButton(state.sessionId === sessionId);
     }
-    return renderRewrite(paid.rewrite, paid.score);
+    renderRewrite(paid.rewrite, paid.score);
+    return offerReport(sessionId, paid);
   }
   if (!state?.diagnosis) {
     showError("err-input", "lostResume");
@@ -255,7 +308,8 @@ async function runRewrite(sessionId, state) {
     renderRewrite(rewrite, state.diagnosis.score);
     pendingSession = null;
     updatePayButton(true);
-    const result = { rewrite, score: state.diagnosis.score };
+    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }) };
+    offerReport(sessionId, result);
     trySave({ ...state, sessionId });
     if (!trySavePaid(sessionId, result)) {
       trySave({ jd: state.jd, company: state.company, diagnosis: state.diagnosis, sessionId });
@@ -271,11 +325,45 @@ async function runRewrite(sessionId, state) {
   }
 }
 
+// ---------- usage report → one more free rewrite ----------
+function offerReport(sessionId, result) {
+  const box = $("report-box"); // missing in a cached older index.html
+  if (!box) return;
+  $("report-thanks").hidden = true;
+  box.hidden = !result.reportEmail;
+  box.onsubmit = async (event) => {
+    event.preventDefault();
+    hideError("err-report");
+    const text = $("report").value.trim();
+    if (text.length < 10) {
+      showError("err-report", "needReport");
+      return $("report").focus();
+    }
+    $("btn-report").disabled = true;
+    try {
+      await post("/api/report", { email: result.reportEmail, session_id: sessionId, text });
+      box.hidden = true;
+      say($("report-thanks"), "reportThanks");
+      $("report-thanks").hidden = false;
+      trySavePaid(sessionId, { ...result, reportEmail: undefined });
+    } catch (e) {
+      showError("err-report", "server", e.message);
+    } finally {
+      $("btn-report").disabled = false;
+    }
+  };
+}
+
 function restoreInputs(state) {
   $("jd").value = state.jd || "";
   $("company").value = state.company || "";
   $("consent").checked = true;
   $("notes").value = state.notes || "";
+  if (freeBox) {
+    $("email").value = state.email || "";
+    $("updates").checked = Boolean(state.updates);
+    offerFree = Boolean(state.free);
+  }
   if (state.resume?.kind === "text" && state.resume.name === "pasted") {
     document.querySelector('.tab[data-tab="paste"]').click();
     $("resume-text").value = state.resume.text;
