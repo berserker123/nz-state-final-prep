@@ -1,6 +1,6 @@
 {
-  "_client-DS335tTi.js": {
-    "file": "assets/client-DS335tTi.js",
+  "_client-BpIqR1Y1.js": {
+    "file": "assets/client-BpIqR1Y1.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,12 +8,12 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-DWlOLlKP.js",
+    "file": "assets/app-BLy1XlYl.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DS335tTi.js"
+      "_client-BpIqR1Y1.js"
     ],
     "css": [
       "assets/app-CF0kAn0s.css"
