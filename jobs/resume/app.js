@@ -419,6 +419,10 @@ function renderRewrite(r, oldScore) {
     .join("");
   $("interview").hidden = !risks.length && !iq.length;
 
+  if ($("btn-wechat")) $("btn-wechat").onclick = async () => { // missing in a cached older index.html
+    await navigator.clipboard.writeText(document.querySelector("#wechat b").textContent);
+    $("btn-wechat").innerHTML = label("copied");
+  };
   $("btn-copy").onclick = async () => {
     await navigator.clipboard.writeText(r.resume_markdown);
     $("btn-copy").innerHTML = label("copied");

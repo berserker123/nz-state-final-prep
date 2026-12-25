@@ -60,6 +60,14 @@ button { font: inherit; cursor: pointer; }
 #pay-box summary { width: fit-content; margin: 0 auto; padding: .5rem; color: var(--muted); font-size: .9rem; cursor: pointer; }
 #pay-box[open] summary { margin-bottom: .4rem; }
 #report-box .primary { margin-top: .7rem; }
+/* A short chat: my message on the left, the WeChat ID as the green reply. */
+#wechat { display: grid; gap: .7rem; margin-top: 2rem; padding: 1.2rem 1rem; border-radius: 16px; background: #ededed; }
+#wechat p { position: relative; margin: 0; max-width: 85%; padding: .7rem .9rem; border-radius: 8px; background: #fff; justify-self: start; }
+#wechat p::before { content: ""; position: absolute; top: 1.05rem; left: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+#wechat .reply { justify-self: end; display: flex; align-items: center; gap: .8rem; background: #95ec69; color: #0f172a; }
+#wechat .reply::before { left: auto; right: -5px; }
+#wechat b { font-size: 1.1rem; user-select: all; }
+#wechat button { padding: .3rem .7rem; border: 0; border-radius: 6px; background: #0f172a; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
 .primary:disabled { opacity: .55; cursor: progress; }
 .actions button, .profile button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .45rem .8rem; margin-right: .4rem; }
 .error { color: var(--red); font-weight: 600; }

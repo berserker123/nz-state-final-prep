@@ -126,8 +126,8 @@
           <summary data-t="payInstead" hidden>Pay or use a code</summary>
           <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
           <p class="small" data-t="payNote">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
-          <p class="small" id="refund-note" data-t="refund">If the rewrite fails or you lose your result, email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days and we will give you one free redo for that payment. This does not affect your rights under the Consumer Guarantees Act 1993.
-            <span lang="zh-Hans">如果改写失败或结果丢失，请在 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，每笔付款可以免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
+          <p class="small" id="refund-note" data-t="refund">Not happy with it? Email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days of paying and we will refund you, once per person. If the rewrite fails or you lose your result, you can have one free redo instead. This does not affect your rights under the Consumer Guarantees Act 1993.
+            <span lang="zh-Hans">不满意？付款后 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，我们给你退款，每人一次。改写失败或结果丢失，也可以选择免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
         </details>
         <p class="error" id="err-pay" hidden></p>
       </div>
@@ -137,7 +137,7 @@
     <section id="step-rewrite" class="card" hidden>
       <div class="score-row">
         <div class="score good"><span id="new-score">0</span><small>/100</small></div>
-        <div><p><strong data-t="newScore">New match score</strong> <span id="score-delta"></span></p>
+        <div><p><strong data-t="newScore">New match score</strong> <span id="score-delta"></span> <span class="small" data-t="estimate">AI estimate</span></p>
           <p class="small" id="placeholder-note"></p></div>
       </div>
       <div class="actions">
@@ -174,6 +174,11 @@
         <p class="hint" data-t="iqHint">Answer with a real example from your own experience (STAR: Situation, Task, Action, Result).</p>
         <ol id="iq" class="iq"></ol>
       </div>
+
+      <div id="wechat">
+        <p data-t="wechat">Swap tips with other users: add me on WeChat and I'll bring you into the group</p>
+        <p class="reply"><b>frankvan88</b> <button type="button" id="btn-wechat" data-t="wechatCopy">Copy</button></p>
+      </div>
     </section>
 
     <!-- After a free rewrite only -->
@@ -192,7 +197,7 @@
     </section>
 
     <p class="disclaimer" data-t="disclaimer">Not affiliated with Health New Zealand | Te Whatu Ora or any employer.
-      AI suggestions can be wrong. Check every line before you send it.</p>
+      AI has its off days, so check every line before you send it. We can polish your resume but not sit the interview for you, so we cannot promise an interview or a job.</p>
   </main>
 
   <footer class="legal">
