@@ -1,5 +1,7 @@
 // 简历检查前端：不保存任何东西到服务器。
 // 跳转去 Stripe 付款前，把输入和诊断暂存在本标签页的 sessionStorage，付款回来后继续。
+import { getLang, initLang, label, placeholder, say } from "./i18n.js";
+
 const API = (window.RESUME_API_BASE || "").replace(/\/$/, "");
 const STORE_KEY = "resumeTool.v1";
 // Finished paid rewrites by Stripe session, kept apart so that a new free check cannot overwrite them.
@@ -10,7 +12,6 @@ const $ = (id) => document.getElementById(id);
 let resumeInput = null; // { kind: "pdf", base64, name } | { kind: "text", text, name }
 let activeTab = "upload";
 let pendingSession = null; // paid, but no rewrite delivered yet: the button must retry, never charge again
-const PAY_LABEL = $("btn-pay").innerHTML;
 
 // ---------- tabs & file input ----------
 document.querySelectorAll(".tab").forEach((btn) =>
@@ -36,7 +37,7 @@ async function handleFile(file) {
   if (!file) return;
   // The file is kept in sessionStorage during payment. Browsers allow about 5 million characters there,
   // and base64 adds a third, so 3.5 MB is the largest PDF that still leaves room for the results.
-  if (file.size > MAX_FILE_MB * 1024 * 1024) return showError("err-input", `File is larger than ${MAX_FILE_MB} MB. Please export a smaller PDF, or paste the text instead.`);
+  if (file.size > MAX_FILE_MB * 1024 * 1024) return showError("err-input", "fileTooBig", MAX_FILE_MB);
   const name = file.name.toLowerCase();
   try {
     if (name.endsWith(".pdf")) {
@@ -48,11 +49,11 @@ async function handleFile(file) {
     } else {
       resumeInput = { kind: "text", text: await file.text(), name: file.name };
     }
-    $("file-label").innerHTML = `✓ ${escapeHtml(file.name)}<br><small>Click to choose a different file</small>`;
+    $("file-label").innerHTML = `✓ ${escapeHtml(file.name)}<br><small>${label("fileChosen")}</small>`;
     drop.classList.add("has-file");
   } catch {
     resumeInput = null;
-    showError("err-input", "Could not read that file. Try PDF, or paste the text instead.");
+    showError("err-input", "fileUnreadable");
   }
 }
 
@@ -89,20 +90,20 @@ $("btn-diagnose").addEventListener("click", async () => {
   hideError("err-input");
   const resume = currentResume();
   const jd = $("jd").value.trim();
-  if (!resume) return showError("err-input", "Please add your resume.");
-  if (jd.length < 50) return showError("err-input", "Please paste the full job description.");
-  if (!$("consent").checked) return showError("err-input", "Please tick the box to confirm you're happy to proceed.");
+  if (!resume) return showError("err-input", "needResume");
+  if (jd.length < 50) return showError("err-input", "needJd");
+  if (!$("consent").checked) return showError("err-input", "needConsent");
 
   const company = $("company").value.trim();
-  setLoading(true, "Reading your resume like a recruiter…");
+  setLoading(true, "loadingCheck", "waitCheck");
   try {
-    const { diagnosis } = await post("/api/diagnose", { resume, jd, company });
+    const { diagnosis } = await post("/api/diagnose", { resume, jd, company, lang: getLang() });
     renderDiagnosis(diagnosis);
     updatePayButton();
     // If this does not fit, also drop any earlier check, or the payment step would use the old resume.
     if (!trySave({ resume, jd, company, diagnosis })) forget();
   } catch (e) {
-    showError("err-input", e.message);
+    showError("err-input", "server", e.message);
   } finally {
     setLoading(false);
   }
@@ -113,7 +114,7 @@ function renderDiagnosis(d) {
   animateNumber($("score-num"), d.score);
   $("score").classList.toggle("bad", d.score < 50);
   $("score").classList.toggle("mid", d.score >= 50 && d.score < 75);
-  $("ats").textContent = d.likely_ats_reject ? "⚠ Likely auto-rejected by ATS" : "✓ Likely to pass ATS screening";
+  say($("ats"), d.likely_ats_reject ? "atsBad" : "atsGood");
   $("ats").className = "ats " + (d.likely_ats_reject ? "warn" : "ok");
   $("verdict").textContent = d.verdict;
 
@@ -129,8 +130,8 @@ function renderDiagnosis(d) {
   $("keywords").innerHTML = d.missing_keywords
     .map(
       (k) => `<li><strong>${escapeHtml(k.keyword)}</strong>
-        <span class="muted">JD: ${escapeHtml(k.jd_evidence)}</span>
-        <span class="muted">Could match: ${escapeHtml(k.possible_match)}</span></li>`,
+        <span class="muted">${label("jdSays")} ${escapeHtml(k.jd_evidence)}</span>
+        <span class="muted">${label("couldMatch")} ${escapeHtml(k.possible_match)}</span></li>`,
     )
     .join("");
 
@@ -138,14 +139,14 @@ function renderDiagnosis(d) {
     .map(
       (f) => `<li><strong>${escapeHtml(f.flag)}</strong>
         <span>${escapeHtml(f.why_it_hurts)}</span>
-        <span class="muted">Fix: ${escapeHtml(f.fix_hint)}</span></li>`,
+        <span class="muted">${label("fix")} ${escapeHtml(f.fix_hint)}</span></li>`,
     )
     .join("");
 
   $("questions").innerHTML = d.questions_for_candidate
     .map(
       (q, i) => `<label class="field">${escapeHtml(q)}
-        <textarea rows="2" data-q="${i}" placeholder="Your answer (optional)"></textarea></label>`,
+        <textarea rows="2" data-q="${i}" ${placeholder("yourAnswer")}></textarea></label>`,
     )
     .join("");
   $("step-diagnosis").scrollIntoView({ behavior: "smooth" });
@@ -156,10 +157,10 @@ $("btn-pay").addEventListener("click", async () => {
   hideError("err-pay");
   const state = load();
   // Also stops a second payment when only the finished result was kept (no resume left to rewrite).
-  if (!state?.resume) return showError("err-pay", "Your browser could not keep your resume for the payment step. Please paste the text and run the free check again.");
+  if (!state?.resume) return showError("err-pay", "noResumeKept");
   // The rewrite uses the checked version, and a payment is locked to its job ad: never sell the old one by mistake.
   if (inputsChanged(state)) {
-    return showError("err-pay", "You changed your resume or the job ad after the free check. Please run the free check again, so the rewrite uses the new version. 简历或招聘广告改过了，请先重新做一次免费检查。");
+    return showError("err-pay", "inputsChanged");
   }
   state.company = $("company").value.trim();
   // After a reload the answer boxes are empty again; keep the answers given before payment.
@@ -168,16 +169,16 @@ $("btn-pay").addEventListener("click", async () => {
   try {
     save(state); // 付款回来后还要用
   } catch {
-    return showError("err-pay", "Your file is too large to keep during payment. Please paste the resume text instead.");
+    return showError("err-pay", "tooLargeToKeep");
   }
   if (pendingSession) return runRewrite(pendingSession, state);
-  setLoading(true, "Opening secure payment…");
+  setLoading(true, "loadingPay");
   try {
     const { url } = await post("/api/checkout", {});
     window.location.href = url;
   } catch (e) {
     setLoading(false);
-    showError("err-pay", e.message);
+    showError("err-pay", "server", e.message);
   }
 });
 
@@ -190,7 +191,7 @@ function inputsChanged(state) {
 /** "done" = this check already has its paid rewrite, so there is nothing left to buy. */
 function updatePayButton(done = false) {
   $("btn-pay").hidden = done;
-  $("btn-pay").innerHTML = pendingSession ? "Try the rewrite again (already paid)" : PAY_LABEL;
+  say($("btn-pay"), pendingSession ? "payRetry" : "pay");
 }
 
 function collectAnswers(diagnosis) {
@@ -222,7 +223,7 @@ async function resumeAfterPayment() {
     return renderRewrite(paid.rewrite, paid.score);
   }
   if (!state?.diagnosis) {
-    showError("err-input", "Payment received, but this tab lost your resume. Email adminstatefinalhub@gmail.com with your Stripe receipt within 7 days and we will give you one free redo.");
+    showError("err-input", "lostResume");
     return;
   }
   restoreInputs(state);
@@ -238,7 +239,7 @@ async function runRewrite(sessionId, state) {
   hideError("err-pay");
   pendingSession = sessionId;
   updatePayButton();
-  setLoading(true, "Rewriting your resume… this can take a minute or two.");
+  setLoading(true, "loadingRewrite", "waitRewrite");
   try {
     const { rewrite } = await post("/api/rewrite", {
       session_id: sessionId,
@@ -248,6 +249,7 @@ async function runRewrite(sessionId, state) {
       diagnosis: state.diagnosis,
       answers: state.answers || "",
       notes: state.notes || "",
+      lang: getLang(),
     });
     // Show the paid result first: a full or blocked browser store must never hide it.
     renderRewrite(rewrite, state.diagnosis.score);
@@ -263,7 +265,7 @@ async function runRewrite(sessionId, state) {
     // 409 = this payment is used up: retrying cannot help, so do not suggest it.
     if (e.status === 409) pendingSession = null;
     updatePayButton();
-    showError("err-pay", e.status === 409 ? e.message : `${e.message} Your payment is safe: press the button above to try again. You will not be charged again. 付款有效，点上面的按钮重试即可，不会再次收费。`);
+    showError("err-pay", e.status === 409 ? "server" : "retrySafe", e.message);
   } finally {
     setLoading(false);
   }
@@ -287,34 +289,32 @@ function renderRewrite(r, oldScore) {
   $("step-rewrite").hidden = false;
   animateNumber($("new-score"), r.new_score);
   const delta = Math.round(r.new_score - oldScore);
-  $("score-delta").textContent = `(${delta >= 0 ? "+" : ""}${delta} from ${Math.round(oldScore)})`;
-  $("placeholder-note").textContent = r.placeholders.length
-    ? `${r.placeholders.length} [TO FILL] placeholder(s) to complete with your real details before sending.`
-    : "";
+  say($("score-delta"), "scoreDelta", `${delta >= 0 ? "+" : ""}${delta}`, Math.round(oldScore));
+  say($("placeholder-note"), "toFill", r.placeholders.length);
   $("resume-out").innerHTML = markdownToHtml(r.resume_markdown);
   $("changes").innerHTML = r.changes
     .map(
       (c) => `<div class="change"><p class="before">${escapeHtml(c.before)}</p>
         <p class="after">${escapeHtml(c.after)}</p>
-        <p class="muted">${c.keywords_added.length ? "Keywords: " + c.keywords_added.map(escapeHtml).join(", ") : ""}
-        ${c.red_flag_fixed ? " · Fixes: " + escapeHtml(c.red_flag_fixed) : ""}</p></div>`,
+        <p class="muted">${c.keywords_added.length ? `${label("keywordsAdded")} ` + c.keywords_added.map(escapeHtml).join(", ") : ""}
+        ${c.red_flag_fixed ? ` · ${label("fixes")} ` + escapeHtml(c.red_flag_fixed) : ""}</p></div>`,
     )
     .join("");
   $("skim").innerHTML = r.skim_test
-    .map((s) => `<li><strong>${escapeHtml(s.section)}</strong><span>${escapeHtml(s.problem)}</span><span class="muted">Fixed: ${escapeHtml(s.fix)}</span></li>`)
+    .map((s) => `<li><strong>${escapeHtml(s.section)}</strong><span>${escapeHtml(s.problem)}</span><span class="muted">${label("fixed")} ${escapeHtml(s.fix)}</span></li>`)
     .join("");
-  $("gaps").innerHTML = r.gaps_not_added.map((g) => `<li>${escapeHtml(g)}</li>`).join("") || "<li>None</li>";
+  $("gaps").innerHTML = r.gaps_not_added.map((g) => `<li>${escapeHtml(g)}</li>`).join("") || `<li>${label("none")}</li>`;
   // Added 2026-12-24; older saved results may not have it.
-  const versions = [["Short", "short"], ["Standard", "standard"], ["Keyword-rich", "keyword"]]
-    .map(([label, key]) => [label, r.profile_options?.[key]])
+  const versions = ["short", "standard", "keyword"]
+    .map((key) => [key, r.profile_options?.[key]])
     .filter(([, text]) => text);
   $("profiles").innerHTML = versions
-    .map(([label, text]) => `<div class="profile"><p><strong>${label}</strong> <button type="button">Copy</button></p>${markdownToHtml(text)}</div>`)
+    .map(([key, text]) => `<div class="profile"><p><strong>${label(key)}</strong> <button type="button">${label("copy")}</button></p>${markdownToHtml(text)}</div>`)
     .join("");
   $("profiles").querySelectorAll("button").forEach((b, i) => {
     b.onclick = async () => {
       await navigator.clipboard.writeText(versions[i][1]);
-      b.textContent = "Copied ✓";
+      b.innerHTML = label("copied");
     };
   });
   $("profiles-box").hidden = !versions.length;
@@ -324,16 +324,16 @@ function renderRewrite(r, oldScore) {
   const risks = r.interview_risks || [];
   const iq = r.interview_questions || [];
   $("risks").innerHTML = risks
-    .map((x) => `<li><strong>${escapeHtml(x.claim)}</strong><span>${escapeHtml(x.why_risky)}</span><span class="muted">Prepare: ${escapeHtml(x.prepare)}</span></li>`)
-    .join("") || "<li>None found</li>";
+    .map((x) => `<li><strong>${escapeHtml(x.claim)}</strong><span>${escapeHtml(x.why_risky)}</span><span class="muted">${label("prepare")} ${escapeHtml(x.prepare)}</span></li>`)
+    .join("") || `<li>${label("noneFound")}</li>`;
   $("iq").innerHTML = iq
-    .map((q) => `<li><p><strong>${escapeHtml(q.question)}</strong></p><p class="muted">Why they ask: ${escapeHtml(q.why_they_ask)}</p><p>${escapeHtml(q.answer_tips)}</p></li>`)
+    .map((q) => `<li><p><strong>${escapeHtml(q.question)}</strong></p><p class="muted">${label("whyAsk")} ${escapeHtml(q.why_they_ask)}</p><p>${escapeHtml(q.answer_tips)}</p></li>`)
     .join("");
   $("interview").hidden = !risks.length && !iq.length;
 
   $("btn-copy").onclick = async () => {
     await navigator.clipboard.writeText(r.resume_markdown);
-    $("btn-copy").textContent = "Copied ✓";
+    $("btn-copy").innerHTML = label("copied");
   };
   $("btn-docx").onclick = async () => {
     const { markdownToDocxBytes } = await import("./docx-lite.js");
@@ -380,13 +380,24 @@ function load() {
   try { return JSON.parse(sessionStorage.getItem(STORE_KEY)); } catch { return null; }
 }
 
-function setLoading(on, text) {
+let waitTimer;
+/** waitKey: a line with the seconds so far, for the steps where the AI needs a while. */
+function setLoading(on, key, waitKey) {
   $("loading").hidden = !on;
-  if (text) $("loading-text").textContent = text;
+  clearInterval(waitTimer);
+  if (key) say($("loading-text"), key);
+  const wait = $("loading-wait"); // missing in a cached older index.html
+  if (wait) wait.hidden = !waitKey;
+  if (wait && waitKey) {
+    const start = Date.now();
+    const tick = () => say(wait, waitKey, Math.round((Date.now() - start) / 1000));
+    tick();
+    waitTimer = setInterval(tick, 1000);
+  }
   document.querySelectorAll("button.primary").forEach((b) => (b.disabled = on));
   if (on) $("loading").scrollIntoView({ behavior: "smooth", block: "center" });
 }
-function showError(id, msg) { const el = $(id); el.textContent = msg; el.hidden = false; }
+function showError(id, key, ...args) { say($(id), key, ...args); $(id).hidden = false; }
 function hideError(id) { $(id).hidden = true; }
 function clamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 
@@ -436,4 +447,5 @@ function markdownToHtml(md) {
   return out.join("\n");
 }
 
+initLang();
 resumeAfterPayment();

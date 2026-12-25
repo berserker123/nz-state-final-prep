@@ -1,0 +1,237 @@
+// 界面语言。英文是默认语言：静态文字以 index.html 里的英文为准，这里只放中文和动态文字。
+// 改写出来的简历不翻译（要投给新西兰雇主），只有界面和 AI 的说明文字会变成中文。
+const LANG_KEY = "resumeTool.lang";
+const EMAIL = '<a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a>';
+
+// Text written by app.js. Values are plain text; functions take the arguments given to say().
+export const EN = {
+  fileChosen: "Click to choose a different file",
+  fileTooBig: (mb) => `File is larger than ${mb} MB. Please export a smaller PDF, or paste the text instead.`,
+  fileUnreadable: "Could not read that file. Try PDF, or paste the text instead.",
+  needResume: "Please add your resume.",
+  needJd: "Please paste the full job description.",
+  needConsent: "Please tick the box to confirm you're happy to proceed.",
+  loadingCheck: "Reading your resume like a recruiter…",
+  loadingPay: "Opening secure payment…",
+  loadingRewrite: "Rewriting your resume and preparing your interview questions…",
+  waitCheck: (s) => `${s} s so far. This usually takes 15 to 30 seconds.`,
+  waitRewrite: (s) => `${s} s so far. This usually takes 1 to 2 minutes. Please keep this page open.`,
+  atsBad: "⚠ Likely auto-rejected by ATS",
+  atsGood: "✓ Likely to pass ATS screening",
+  jdSays: "JD:",
+  couldMatch: "Could match:",
+  fix: "Fix:",
+  yourAnswer: "Your answer (optional)",
+  noResumeKept: "Your browser could not keep your resume for the payment step. Please paste the text and run the free check again.",
+  inputsChanged: "You changed your resume or the job ad after the free check. Please run the free check again, so the rewrite uses the new version. 简历或招聘广告改过了，请先重新做一次免费检查。",
+  tooLargeToKeep: "Your file is too large to keep during payment. Please paste the resume text instead.",
+  pay: "Unlock rewrite · NZ$9.99",
+  payRetry: "Try the rewrite again (already paid)",
+  lostResume: "Payment received, but this tab lost your resume. Email adminstatefinalhub@gmail.com with your Stripe receipt within 7 days and we will give you one free redo.",
+  server: (message) => message,
+  retrySafe: (message) => `${message} Your payment is safe: press the button above to try again. You will not be charged again. 付款有效，点上面的按钮重试即可，不会再次收费。`,
+  scoreDelta: (delta, old) => `(${delta} from ${old})`,
+  toFill: (n) => (n ? `${n} [TO FILL] placeholder(s) to complete with your real details before sending.` : ""),
+  keywordsAdded: "Keywords:",
+  fixes: "Fixes:",
+  fixed: "Fixed:",
+  none: "None",
+  noneFound: "None found",
+  short: "Short",
+  standard: "Standard",
+  keyword: "Keyword-rich",
+  copy: "Copy",
+  copied: "Copied ✓",
+  prepare: "Prepare:",
+  whyAsk: "Why they ask:",
+};
+
+export const ZH = {
+  // ----- 静态文字（index.html 里的 data-t）；空字符串表示中文界面不显示这一句 -----
+  title: "护士简历检查 | StateFinalHub",
+  tag: "求职",
+  heroTitle: "你的简历能拿到面试吗？",
+  heroLead: "贴上招聘广告和简历，<strong>免费</strong>看匹配分、缺失的关键词，以及招聘经理一眼就会挑出的问题。",
+  heroNote: "",
+  resumeHead: "你的简历",
+  tabUpload: "上传 PDF / Word",
+  tabPaste: "粘贴文字",
+  drop: "点这里选择文件，或把文件拖进来<br><small>PDF、DOCX 或 TXT，最大 3.5 MB</small>",
+  jobHead: "应聘的职位",
+  company: "医院 / 雇主 <small>（选填）</small>",
+  jd: "招聘广告内容",
+  consent: '我知道简历会交给相关服务商处理以生成检查结果，StateFinalHub 不保存简历。<a href="/zh/privacy/" target="_blank">隐私说明</a>',
+  check: "检查我的简历（免费）",
+  breakdown: "分项得分",
+  keywordsHead: "最重要的缺失关键词",
+  flagsHead: "10 秒内会被看到的问题",
+  unlockHead: "获取针对这个职位的改写",
+  tick1: "按这个职位改写的简历，可下载 Word",
+  tick2: "找出会被快速跳过的地方并改好",
+  tick3: "3 个版本的个人简介",
+  tick4: "新的匹配分和修改前后对比",
+  tick5: "8 道可能的面试题和回答提示",
+  tick6: "中文改动说明",
+  answerHint: '没写到的信息会留成 <code>[TO FILL]</code>，不会编造。',
+  notes: "实习或工作经历的随手笔记 <small>（选填，中英文都可以）</small>",
+  notesHint: "请不要写病人姓名或任何能认出病人的信息。",
+  payNote: "由 Stripe 安全收款。一次性支付 NZ$9.99，针对一份招聘广告改写一次，不是订阅。",
+  refund: `如果改写失败或结果丢失，请在 7 天内带上 Stripe 收据发邮件到 ${EMAIL}，每笔付款可以免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。`,
+  newScore: "新的匹配分",
+  copyAll: "复制",
+  docx: "下载 Word（.docx）",
+  md: "下载 .md",
+  print: "打印 / 存为 PDF",
+  profilesHead: "选择个人简介（3 个版本）",
+  profilesHint: "",
+  changesHead: "改了什么",
+  skimHead: "已改好的细节",
+  gapsHead: "没有写进简历的差距",
+  risksHead: "面试风险检查",
+  risksHint: "",
+  iqHead: "可能的面试问题",
+  iqHint: "",
+  disclaimer: "与 Health New Zealand | Te Whatu Ora 及任何雇主均无关联。AI 的建议可能有错，投递前请逐行核对。",
+  legal1: "本网站为独立学习工具，与新西兰护理委员会（NCNZ）无隶属、认可或赞助关系。",
+  legal2: "仅供学术备考，严禁用于真实临床给药或病房决策。",
+  legal3: `简历检查的帮助与退款：${EMAIL}`,
+  legal4: '<a href="/">StateFinalHub 首页</a> · <a href="/zh/about/">关于</a> · <a href="/zh/privacy/">隐私</a>',
+  // ----- 输入框提示（data-t-ph） -----
+  phResume: "粘贴英文简历",
+  phCompany: "例如 Te Whatu Ora – Waikato",
+  phJd: "粘贴完整的英文招聘广告",
+  phNotes: "例如：外科病房实习 8 周，每班照顾 4 个病人，做伤口护理，用 ISBAR 交班",
+  // ----- app.js 写入的文字 -----
+  fileChosen: "点击更换文件",
+  fileTooBig: (mb) => `文件超过 ${mb} MB。请导出小一点的 PDF，或直接粘贴文字。`,
+  fileUnreadable: "读不了这个文件。请换成 PDF，或直接粘贴文字。",
+  needResume: "请先添加你的简历。",
+  needJd: "请粘贴完整的招聘广告。",
+  needConsent: "请先勾选同意框。",
+  loadingCheck: "正在像招聘官一样看你的简历……",
+  loadingPay: "正在打开安全付款页面……",
+  loadingRewrite: "正在改写简历并准备面试题……",
+  waitCheck: (s) => `已等待 ${s} 秒，通常需要 15 到 30 秒。`,
+  waitRewrite: (s) => `已等待 ${s} 秒，通常需要 1 到 2 分钟。请不要关闭这个页面。`,
+  atsBad: "⚠ 很可能被 ATS（简历筛选系统）自动淘汰",
+  atsGood: "✓ 很可能通过 ATS（简历筛选系统）",
+  jdSays: "招聘广告原文：",
+  couldMatch: "你可能对应的经历：",
+  fix: "怎么改：",
+  yourAnswer: "选填，中英文都可以",
+  noResumeKept: "你的浏览器没能在付款期间保留简历。请粘贴简历文字，再做一次免费检查。",
+  inputsChanged: "简历或招聘广告改过了，请先重新做一次免费检查，这样改写才会用新的版本。",
+  tooLargeToKeep: "文件太大，付款期间无法保留。请改为粘贴简历文字。",
+  pay: "解锁改写 · NZ$9.99",
+  payRetry: "重新生成改写（已付款）",
+  lostResume: "付款已收到，但这个标签页里的简历丢失了。请在 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，我们会免费为你重新生成一次。",
+  server: (message) => serverZh(message),
+  retrySafe: (message) => `${serverZh(message)}付款有效，点上面的按钮重试即可，不会再次收费。`,
+  scoreDelta: (delta, old) => `（原来 ${old} 分，${delta}）`,
+  toFill: (n) => (n ? `有 ${n} 处 [TO FILL] 占位符，投递前请换成你的真实信息。` : ""),
+  keywordsAdded: "加入的关键词：",
+  fixes: "解决的问题：",
+  fixed: "已改：",
+  none: "没有",
+  noneFound: "没有发现",
+  short: "简短版",
+  standard: "标准版",
+  keyword: "关键词版",
+  copy: "复制",
+  copied: "已复制 ✓",
+  prepare: "准备：",
+  whyAsk: "为什么会问：",
+};
+
+// The API answers in English. Every message a customer can meet needs a line here (checked by a test).
+export const SERVER_ZH = {
+  "Too many requests. Please wait a minute and try again.": "操作太频繁，请等一分钟再试。",
+  "Payments are not configured.": "付款功能暂时不可用，请稍后再试。",
+  "Missing payment session.": "没有找到付款信息。",
+  "Payment not found for this session.": "没有查到这笔付款。",
+  "This payment has already been used. If you did not get your result, email adminstatefinalhub@gmail.com with your Stripe receipt.":
+    "这笔付款已经用过了。如果你没有拿到结果，请带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com。",
+  "Missing or invalid diagnosis. Please run the free check again.": "检查结果缺失，请重新做一次免费检查。",
+  "This payment was used for a different job ad. Each payment covers one job ad.": "这笔付款已用于另一份招聘广告。每笔付款只对应一份招聘广告。",
+  "The AI service is not configured.": "AI 服务暂时不可用，请稍后再试。",
+  "The AI declined to process this request. Please check the uploaded content.": "AI 没有处理这次请求，请检查上传的内容。",
+  "The AI response was incomplete. Please try again.": "AI 的结果不完整，请再试一次。",
+  "PDF is too large (max 5 MB).": "PDF 太大（最大 5 MB）。",
+  "Invalid PDF data.": "PDF 文件无法读取。",
+  "Please provide your resume.": "请先添加你的简历。",
+  "Please provide the resume.": "简历内容太少，请粘贴完整的简历。",
+  "Please provide the job description.": "请粘贴完整的招聘广告。",
+  "The resume is too long.": "简历太长了。",
+  "The job description is too long.": "招聘广告太长了。",
+  "The AI service is busy. Please try again in a minute.": "AI 服务繁忙，请一分钟后再试。",
+  "The AI service had a problem. Please try again.": "AI 服务出了问题，请再试一次。",
+  "Something went wrong. Please try again.": "出错了，请再试一次。",
+};
+const serverZh = (message) => SERVER_ZH[message] || "请求没有成功，请检查网络后再试一次。";
+
+// ---------- 切换 ----------
+const spoken = new Map(); // element -> [key, args], so a switch can say the same thing again
+let lang = "en";
+export const getLang = () => lang;
+
+function phrase(key, args = []) {
+  const value = (lang === "zh" ? ZH : EN)[key];
+  return typeof value === "function" ? value(...args) : value;
+}
+
+/** Text that app.js writes into an element and that follows later language switches. */
+export function say(el, key, ...args) {
+  spoken.set(el, [key, args]);
+  el.textContent = phrase(key, args);
+}
+
+/** The same for labels inside generated HTML. */
+export const label = (key) => `<span data-t="${key}">${phrase(key)}</span>`;
+export const placeholder = (key) => `data-t-ph="${key}" placeholder="${phrase(key)}"`;
+
+function apply() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  const swap = (el, attr, read, write) => {
+    const key = el.getAttribute(attr);
+    // The English in index.html is the original: keep it the first time we replace it.
+    if (!(key in EN)) EN[key] = read(el);
+    write(el, phrase(key));
+  };
+  document.querySelectorAll("[data-t]").forEach((el) => swap(el, "data-t", (e) => e.innerHTML, (e, v) => {
+    e.innerHTML = v;
+    e.hidden = v === "";
+  }));
+  document.querySelectorAll("[data-t-ph]").forEach((el) => swap(el, "data-t-ph", (e) => e.placeholder, (e, v) => (e.placeholder = v)));
+  for (const [el, [key, args]] of spoken) {
+    if (el.isConnected) el.textContent = phrase(key, args);
+    else spoken.delete(el);
+  }
+  const button = document.getElementById("btn-lang");
+  if (!button) return; // a cached older index.html, for a few minutes after a deploy
+  button.textContent = lang === "zh" ? "English" : "中文";
+  button.lang = lang === "zh" ? "en" : "zh-Hans";
+}
+
+/** Default is English for everyone; only ?lang=zh or the visitor's own earlier choice changes it. */
+export function initLang() {
+  const url = new URL(location.href);
+  const asked = url.searchParams.get("lang");
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch { /* storage is blocked */ }
+  lang = (asked || saved) === "zh" ? "zh" : "en";
+  if (asked) remember();
+  apply();
+  document.getElementById("btn-lang")?.addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    remember();
+    const now = new URL(location.href);
+    if (now.searchParams.has("lang")) {
+      now.searchParams.delete("lang");
+      history.replaceState(null, "", now);
+    }
+    apply();
+  });
+}
+function remember() {
+  try { localStorage.setItem(LANG_KEY, lang); } catch { /* the choice lasts until the page is left */ }
+}
