@@ -15,8 +15,6 @@ h1, h2, h3, .brand, .score { font-family: "Inter Tight", system-ui, sans-serif; 
 main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .hero h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: .5rem 0; line-height: 1.2; }
 .lead { font-size: 1.05rem; margin: .25rem 0; }
-.zh, .zh-inline { color: var(--muted); font-size: .9rem; }
-.zh-inline { font-weight: 500; margin-left: .35rem; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; margin: 1.25rem 0; }
 h2 { font-size: 1.15rem; margin: 1.2rem 0 .6rem; display: flex; align-items: center; gap: .5rem; }
 h2:first-child { margin-top: 0; }
@@ -34,7 +32,6 @@ textarea:focus, input:focus { outline: 2px solid var(--teal); border-color: tran
 .field small { color: var(--muted); font-weight: 400; }
 .consent { display: flex; gap: .5rem; align-items: flex-start; font-size: .85rem; color: var(--muted); margin: 1rem 0; }
 .consent a { color: var(--teal); }
-.consent .small { display: block; margin-top: .25rem; }
 button { font: inherit; cursor: pointer; }
 .primary { width: 100%; background: var(--teal); color: #fff; border: 0; border-radius: 10px; padding: .85rem 1rem; font-weight: 700; font-size: 1rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -98,7 +95,6 @@ mark { background: #fef3c7; color: var(--amber); border-radius: 4px; padding: 0 
 .profile { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; margin: .5rem 0; font-size: .92rem; }
 .profile p { margin: .25rem 0; }
 .profile button { float: right; margin: 0; padding: .2rem .6rem; }
-.hint span[lang] { display: block; margin-top: .25rem; }
 .change .before { color: var(--muted); text-decoration: line-through; margin: 0 0 .3rem; }
 .change .after { margin: 0 0 .3rem; font-weight: 500; }
 .loading { text-align: center; }
@@ -114,11 +110,11 @@ code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em;
 .legal { max-width: 760px; margin: 0 auto; padding: 1rem 1rem 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .legal p { margin: .35rem 0; }
 .legal a { color: var(--teal); }
-#refund-note span[lang] { display: block; margin-top: .25rem; }
 .small a { color: var(--teal); }
 
 .zh-box { margin: 1.25rem 0; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: #f0fdfa; }
 .zh-box h3 { margin-top: 0; }
+html:lang(en) .zh-box { display: none; }
 .iq { padding-left: 1.25rem; }
 .iq li { margin: .8rem 0; }
 .iq p { margin: .2rem 0; }

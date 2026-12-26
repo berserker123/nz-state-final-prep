@@ -21,7 +21,7 @@
 <body>
   <header class="top">
     <a class="brand" href="/">StateFinalHub</a>
-    <span class="tag" data-t="tag">Job Ready · 求职</span>
+    <span class="tag" data-t="tag">Job Ready</span>
     <button type="button" id="btn-lang" class="lang" lang="zh-Hans">中文</button>
   </header>
 
@@ -30,12 +30,11 @@
       <h1 data-t="heroTitle">Will your resume get you the interview?</h1>
       <p class="lead" data-t="heroLead">Paste a nursing job ad and your CV or resume. A recruiter-style check gives you a match score,
         the keywords you're missing and the red flags a hiring manager sees in 10 seconds, <strong>free</strong>.</p>
-      <p class="zh" data-t="heroNote">上传简历、粘贴职位描述，免费查看匹配分、缺失关键词和 3 个红旗。</p>
     </section>
 
     <!-- Step 1: input -->
     <section id="step-input" class="card">
-      <h2><span class="num">1</span> <span data-t="resumeHead">Your resume <span class="zh-inline">简历</span></span></h2>
+      <h2><span class="num">1</span> <span data-t="resumeHead">Your resume</span></h2>
       <div class="tabs" role="tablist">
         <button type="button" class="tab active" data-tab="upload" role="tab" data-t="tabUpload">Upload PDF / Word</button>
         <button type="button" class="tab" data-tab="paste" role="tab" data-t="tabPaste">Paste text</button>
@@ -50,7 +49,7 @@
         <textarea id="resume-text" rows="10" data-t-ph="phResume" placeholder="Paste your resume here"></textarea>
       </div>
 
-      <h2><span class="num">2</span> <span data-t="jobHead">The job <span class="zh-inline">职位</span></span></h2>
+      <h2><span class="num">2</span> <span data-t="jobHead">The job</span></h2>
       <label class="field"><span data-t="company">Hospital / employer <small>(optional)</small></span>
         <input id="company" type="text" data-t-ph="phCompany" placeholder="e.g. Te Whatu Ora – Waikato">
       </label>
@@ -61,8 +60,7 @@
       <label class="consent">
         <input type="checkbox" id="consent">
         <span data-t="consent">I understand my resume is processed by our service providers to produce the check. StateFinalHub does not store it.
-          <a href="/privacy/" target="_blank">Privacy</a>
-          <span class="small" lang="zh-Hans">我知道简历会交给相关服务商处理以生成检查结果，StateFinalHub 不保存简历。</span></span>
+          <a href="/privacy/" target="_blank">Privacy</a></span>
       </label>
 
       <button id="btn-diagnose" class="primary" type="button" data-t="check">Check my resume (free)</button>
@@ -82,10 +80,10 @@
       <h3 data-t="breakdown">Breakdown</h3>
       <div id="breakdown" class="bars"></div>
 
-      <h3 data-t="keywordsHead">Top missing keywords <span class="zh-inline">缺失关键词</span></h3>
+      <h3 data-t="keywordsHead">Top missing keywords</h3>
       <ul id="keywords" class="list"></ul>
 
-      <h3 data-t="flagsHead">Red flags in the first 10 seconds <span class="zh-inline">红旗</span></h3>
+      <h3 data-t="flagsHead">Red flags in the first 10 seconds</h3>
       <ul id="flags" class="list flags"></ul>
 
       <div class="unlock">
@@ -96,15 +94,14 @@
           <li data-t="tick3">Your rough notes turned into resume bullets, and 3 profile versions to choose from</li>
           <li data-t="tick4">New match score, before/after changes, Word download</li>
           <li data-t="tick5">Interview risk check and 8 likely interview questions with answer tips</li>
-          <li data-t="tick6">Plain-Chinese explanation of the changes 中文改动说明</li>
+          <li data-t="tick6" hidden></li>
         </ul>
         <p class="hint" data-t="answerHint">Answer these first so the rewrite can use real numbers. Nothing is made up; anything missing becomes a <code>[TO FILL]</code> placeholder.</p>
         <div id="questions"></div>
         <label class="field"><span data-t="notes">Rough notes about your placements or jobs <small>(optional, English or Chinese)</small></span>
           <textarea id="notes" rows="5" maxlength="4000" data-t-ph="phNotes" placeholder="e.g. 8 weeks surgical ward, 4 patients a shift, wound care, handover with ISBAR"></textarea>
         </label>
-        <p class="hint" data-t="notesHint">Write them any way you like; the rewrite turns them into resume bullets in the same language as your resume. Do not include patient names or details that could identify a patient.
-          <span lang="zh-Hans">可以用中文随手写实习或工作经历，改写时会按你简历的语言（例如英文）整理成要点。请不要写病人姓名或任何能认出病人的信息。</span></p>
+        <p class="hint" data-t="notesHint">Write them any way you like; the rewrite turns them into resume bullets in the same language as your resume. Do not include patient names or details that could identify a patient.</p>
         <form id="free-box" novalidate hidden>
           <!-- A ticket: the stub tears off a little once the email is filled in. -->
           <p class="free-stub"><span data-t="freeHead">Free for a limited time</span> <b>NZ$0</b> <s>NZ$9.99</s></p>
@@ -126,8 +123,7 @@
           <summary data-t="payInstead" hidden>Pay or use a code</summary>
           <button id="btn-pay" class="primary" type="button">Unlock rewrite · <span id="price">NZ$9.99</span></button>
           <p class="small" data-t="payNote">Secure payment by Stripe. NZ$9.99 one-off for one rewrite against one job ad; no subscription.</p>
-          <p class="small" id="refund-note" data-t="refund">Not happy with it? Email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days of paying and we will refund you, once per person. If the rewrite fails or you lose your result, you can have one free redo instead. This does not affect your rights under the Consumer Guarantees Act 1993.
-            <span lang="zh-Hans">不满意？付款后 7 天内带上 Stripe 收据发邮件到 adminstatefinalhub@gmail.com，我们给你退款，每人一次。改写失败或结果丢失，也可以选择免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。</span></p>
+          <p class="small" id="refund-note" data-t="refund">Not happy with it? Email <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a> with your Stripe receipt within 7 days of paying and we will refund you, once per person. If the rewrite fails or you lose your result, you can have one free redo instead. This does not affect your rights under the Consumer Guarantees Act 1993.</p>
         </details>
         <p class="error" id="err-pay" hidden></p>
       </div>
@@ -154,7 +150,7 @@
       </div>
 
       <div id="profiles-box" hidden>
-        <h3 data-t="profilesHead">Choose your profile <span class="zh-inline">个人简介 3 个版本</span></h3>
+        <h3 data-t="profilesHead">Choose your profile</h3>
         <p class="hint" data-t="profilesHint">The resume above uses the standard version. Copy another one over it if it suits you better.</p>
         <div id="profiles"></div>
       </div>
@@ -167,10 +163,10 @@
       <ul id="gaps" class="list"></ul>
 
       <div id="interview" hidden>
-        <h3 data-t="risksHead">Interview risk check <span class="zh-inline">面试风险检查</span></h3>
+        <h3 data-t="risksHead">Interview risk check</h3>
         <p class="hint" data-t="risksHint">Lines an interviewer is likely to ask about. Make sure you can give real detail for each.</p>
         <ul id="risks" class="list"></ul>
-        <h3 data-t="iqHead">Likely interview questions <span class="zh-inline">可能的面试问题</span></h3>
+        <h3 data-t="iqHead">Likely interview questions</h3>
         <p class="hint" data-t="iqHint">Answer with a real example from your own experience (STAR: Situation, Task, Action, Result).</p>
         <ol id="iq" class="iq"></ol>
       </div>
@@ -203,7 +199,7 @@
   <footer class="legal">
     <p data-t="legal1">Independent educational study tool not affiliated with, endorsed by, or sponsored by the Nursing Council of New Zealand (NCNZ).</p>
     <p data-t="legal2">Strictly for academic exam preparation; never use for real clinical patient dosing or ward decisions.</p>
-    <p data-t="legal3">Resume Check help and refunds 帮助与退款: <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a></p>
+    <p data-t="legal3">Resume Check help and refunds: <a href="mailto:adminstatefinalhub@gmail.com">adminstatefinalhub@gmail.com</a></p>
     <p data-t="legal4"><a href="/">StateFinalHub home</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
 
