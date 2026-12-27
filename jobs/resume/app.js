@@ -473,16 +473,27 @@ function load() {
 }
 
 let waitTimer;
-/** waitKey: a line with the seconds so far, for the steps where the AI needs a while. */
+const LINE_SECONDS = 5; // as long as the highlighter in style.css
+/** waitKey: a line with the seconds so far, for the steps where the AI needs a while. Those also change their text. */
 function setLoading(on, key, waitKey) {
   $("loading").hidden = !on;
   clearInterval(waitTimer);
-  if (key) say($("loading-text"), key);
+  let shown = 0;
+  const line = (i) => {
+    say($("loading-text"), key, i);
+    $("loading-text").getAnimations().forEach((a) => { a.cancel(); a.play(); });
+  };
+  if (key) line(0);
   const wait = $("loading-wait"); // missing in a cached older index.html
   if (wait) wait.hidden = !waitKey;
-  if (wait && waitKey) {
+  if (waitKey) {
     const start = Date.now();
-    const tick = () => say(wait, waitKey, Math.round((Date.now() - start) / 1000));
+    const tick = () => {
+      const seconds = Math.round((Date.now() - start) / 1000);
+      if (wait) say(wait, waitKey, seconds);
+      const i = Math.floor(seconds / LINE_SECONDS);
+      if (i !== shown) line((shown = i));
+    };
     tick();
     waitTimer = setInterval(tick, 1000);
   }

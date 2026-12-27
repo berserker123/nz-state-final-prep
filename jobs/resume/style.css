@@ -98,8 +98,12 @@ mark { background: #fef3c7; color: var(--amber); border-radius: 4px; padding: 0 
 .change .before { color: var(--muted); text-decoration: line-through; margin: 0 0 .3rem; }
 .change .after { margin: 0 0 .3rem; font-weight: 500; }
 .loading { text-align: center; }
-.spinner { width: 36px; height: 36px; border: 4px solid var(--line); border-top-color: var(--teal); border-radius: 50%; margin: .5rem auto; animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+/* A highlighter pen runs under each line for as long as it stays (LINE_SECONDS in app.js). */
+.loading div { display: grid; align-content: center; min-height: 7rem; font-size: 1.25rem; font-weight: 600; line-height: 1.7; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.loading div p { margin: 0; }
+#loading-text { background: linear-gradient(#99f6e4, #99f6e4) 0 88% / 0 .45em no-repeat; animation: highlight 5s linear forwards; }
+@keyframes highlight { to { background-size: 100% .45em; } }
+@media (prefers-reduced-motion: reduce) { #loading-text { animation: none; } }
 .disclaimer { font-size: .78rem; color: var(--muted); text-align: center; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em; }
 @media (max-width: 540px) { #free-box { grid-template-columns: 1fr; } .free-stub { --x1: 0; --y1: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem; padding: 1rem 1.2rem; border-radius: 16px 16px 0 0; transform-origin: 0 100%; } .free-stub b { grid-area: 1 / 2 / 3; font-size: 2.6rem; } .free-stub s { grid-area: 2 / 1; } .free-body { --x2: 100%; --y2: 0; padding: 1.3rem 1.1rem 1.1rem; border-radius: 0 0 16px 16px; background-image: linear-gradient(90deg, #cbd5e1 50%, #0000 0); background-size: 10px 2px; background-repeat: repeat-x; } #free-box:has(#email:valid:not(:placeholder-shown)) .free-stub { transform: translateY(-4px) rotate(-1.5deg); } .free-row { display: grid; gap: .5rem; padding: 0; border: 0; } .free-row:focus-within { box-shadow: none; } .free-row input[type=email] { padding: .8rem .9rem; border: 1.5px solid #cbd5e1; border-radius: 10px; } .free-row input[type=email]:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgb(15 118 110 / .14); } .free-row .primary { width: 100%; } .bars .bar { grid-template-columns: 110px 1fr 2rem; } .score { min-width: 84px; height: 84px; font-size: 1.6rem; } }
