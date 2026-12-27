@@ -18,7 +18,9 @@ export const EN = {
   needEmail: "Please enter a valid email address.",
   loadingCode: "Sending your code…",
   codeResent: "Sent ✓",
-  stamps: (earned) => `${earned} of 5 free rewrites earned`,
+  stamps: (used, left) => `${used} used, ${left} left to use, 5 free rewrites at most`,
+  stampUsed: "Used",
+  stampLeft: "Ready",
   loadingCheck: turns(
     "Reading your resume like a recruiter…",
     "Taking your resume’s temperature…",
@@ -74,6 +76,10 @@ export const EN = {
   fixes: "Fixes:",
   fixed: "Fixed:",
   none: "None",
+  pdf: "Save it all as PDF",
+  pdfBusy: "Making the PDF…",
+  pdfFailed: "The PDF could not be made. Please check your connection and try again.",
+  resumeOut: "Rewritten resume",
   noneFound: "None found",
   short: "Short",
   standard: "Standard",
@@ -119,6 +125,7 @@ export const ZH = {
   codeSent: "6 位验证码已发到",
   resend: "重新发送",
   changeEmail: "换个邮箱",
+  usedUp: "这个邮箱的免费次数用完了。",
   inviteHead: "朋友用完一次免费改写，你也多得一次",
   inviteLink: "你的邀请链接",
   inviteCopy: "复制链接",
@@ -132,7 +139,7 @@ export const ZH = {
   copyAll: "复制",
   docx: "下载 Word（.docx）",
   md: "下载 .md",
-  print: "打印 / 存为 PDF",
+  print: "打印简历",
   profilesHead: "选择个人简介（3 个版本）",
   profilesHint: "",
   changesHead: "改了什么",
@@ -167,7 +174,9 @@ export const ZH = {
   needEmail: "请填写有效的邮箱。",
   loadingCode: "正在发送验证码……",
   codeResent: "已发送 ✓",
-  stamps: (earned) => `已得到 ${earned} 次免费改写，最多 5 次`,
+  stamps: (used, left) => `免费改写已用 ${used} 次，还剩 ${left} 次，最多 5 次`,
+  stampUsed: "已用",
+  stampLeft: "可用",
   loadingCheck: turns(
     "正在用招聘官的眼光看简历……",
     "先给简历量个体温……",
@@ -223,6 +232,10 @@ export const ZH = {
   fixes: "解决的问题：",
   fixed: "已改：",
   none: "没有",
+  pdf: "导出完整 PDF",
+  pdfBusy: "正在生成 PDF……",
+  pdfFailed: "PDF 没有生成，请检查网络后再试一次。",
+  resumeOut: "改写后的简历",
   noneFound: "没有发现",
   short: "简短版",
   standard: "标准版",
@@ -276,7 +289,7 @@ const spoken = new Map(); // element -> [key, args], so a switch can say the sam
 let lang = "en";
 export const getLang = () => lang;
 
-function phrase(key, args = []) {
+export function phrase(key, args = []) {
   const value = (lang === "zh" ? ZH : EN)[key];
   return typeof value === "function" ? value(...args) : value;
 }

@@ -140,12 +140,14 @@
         <div class="score good"><span id="new-score">0</span><small>/100</small></div>
         <div><p><strong data-t="newScore">New match score</strong> <span id="score-delta"></span> <span class="small" data-t="estimate">AI estimate</span></p>
           <p class="small" id="placeholder-note"></p></div>
+        <button type="button" id="btn-pdf" class="primary">Save it all as PDF</button>
       </div>
+      <p class="error" id="err-pdf" role="alert" hidden></p>
       <div class="actions">
         <button type="button" id="btn-copy" data-t="copyAll">Copy</button>
         <button type="button" id="btn-docx" data-t="docx">Download Word (.docx)</button>
         <button type="button" id="btn-md" data-t="md">Download .md</button>
-        <button type="button" id="btn-print" data-t="print">Print / Save as PDF</button>
+        <button type="button" id="btn-print" data-t="print">Print resume</button>
       </div>
       <article id="resume-out" class="resume"></article>
 
@@ -193,6 +195,8 @@
 
     <!-- Moves into the offer when no free rewrite is left. -->
     <section id="invite-box" class="card" hidden>
+      <!-- The span keeps a language switch from showing this line again. -->
+      <p id="used-up" role="status" hidden><span data-t="usedUp">This email has no free rewrites left.</span></p>
       <h2 data-t="inviteHead">Each friend who finishes a free rewrite earns you one more</h2>
       <ol id="stamps" aria-hidden="true"></ol>
       <p id="stamps-text" class="sr-only"></p>

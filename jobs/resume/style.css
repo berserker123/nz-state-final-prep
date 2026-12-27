@@ -72,8 +72,11 @@ button { font: inherit; cursor: pointer; }
 /* Five small tickets, filled in as they are earned. */
 #stamps { display: flex; gap: .6rem; margin: .2rem 0 1.1rem; padding: 0; list-style: none; }
 #stamps li { flex: 1; max-width: 92px; height: 48px; display: grid; place-items: center; border-radius: 8px; background: #e2e8f0; mask: radial-gradient(circle 6px at 0 50%, #0000 97%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) 100% / 51% 100% no-repeat; }
-#stamps .got { background: linear-gradient(150deg, #0f766e, #134e4a); color: #fff; }
-#stamps .got::before { content: "✓"; font-weight: 700; }
+#stamps li span { font-size: .85rem; font-weight: 700; }
+#stamps .left { background: linear-gradient(150deg, #0f766e, #134e4a); color: #fff; }
+#stamps .used { background: repeating-linear-gradient(-45deg, #cbd5e1 0 1px, #f1f5f9 1px 7px); color: var(--muted); }
+#stamps .used span { padding: 0 .3rem; background: #f1f5f9; }
+#used-up { margin: 0 0 .5rem; color: var(--red); font-weight: 600; }
 .free-row input[type=text] { flex: 1; min-width: 0; margin: 0; padding: .6rem .8rem; border: 0; outline: 0; background: none; text-overflow: ellipsis; }
 /* A short chat: my message on the left, the WeChat ID as the green reply. */
 #wechat { display: grid; gap: .7rem; margin-top: 2rem; padding: 1.2rem 1rem; border-radius: 16px; background: #ededed; }
@@ -84,10 +87,12 @@ button { font: inherit; cursor: pointer; }
 #wechat b { font-size: 1.1rem; user-select: all; }
 #wechat button { padding: .3rem .7rem; border: 0; border-radius: 6px; background: #0f172a; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
 .primary:disabled { opacity: .55; cursor: progress; }
+.actions { display: flex; flex-wrap: wrap; row-gap: .5rem; margin-top: 1rem; }
 .actions button, .profile button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .45rem .8rem; margin-right: .4rem; }
 .error { color: var(--red); font-weight: 600; }
 .small, .hint { font-size: .85rem; color: var(--muted); }
 .score-row { display: flex; gap: 1.1rem; align-items: center; }
+#btn-pdf { width: auto; margin-left: auto; white-space: nowrap; }
 .score { min-width: 104px; height: 104px; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 7px solid var(--green); font-size: 2rem; font-weight: 800; line-height: 1; }
 .score small { font-size: .8rem; color: var(--muted); font-weight: 600; }
 .score.bad { border-color: var(--red); } .score.mid { border-color: var(--amber); } .score.good { border-color: var(--green); }
@@ -124,7 +129,7 @@ mark { background: #fef3c7; color: var(--amber); border-radius: 4px; padding: 0 
 @media (prefers-reduced-motion: reduce) { #loading-text { animation: none; } }
 .disclaimer { font-size: .78rem; color: var(--muted); text-align: center; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em; }
-@media (max-width: 540px) { #free-box { grid-template-columns: 1fr; } .free-stub { --x1: 0; --y1: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem; padding: 1rem 1.2rem; border-radius: 16px 16px 0 0; transform-origin: 0 100%; } .free-stub b { grid-area: 1 / 2 / 3; font-size: 2.6rem; } .free-stub s { grid-area: 2 / 1; } .free-body { --x2: 100%; --y2: 0; padding: 1.3rem 1.1rem 1.1rem; border-radius: 0 0 16px 16px; background-image: linear-gradient(90deg, #cbd5e1 50%, #0000 0); background-size: 10px 2px; background-repeat: repeat-x; } #free-box:has(#email:valid:not(:placeholder-shown)) .free-stub { transform: translateY(-4px) rotate(-1.5deg); } .free-row { display: grid; gap: .5rem; padding: 0; border: 0; } .free-row:focus-within { box-shadow: none; } .free-row input[type] { padding: .8rem .9rem; border: 1.5px solid #cbd5e1; border-radius: 10px; } .free-row input[type=email]:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgb(15 118 110 / .14); } .free-row .primary { width: 100%; } .bars .bar { grid-template-columns: 110px 1fr 2rem; } .score { min-width: 84px; height: 84px; font-size: 1.6rem; } }
+@media (max-width: 540px) { .score-row:has(#btn-pdf) { flex-wrap: wrap; } .score-row:has(#btn-pdf) > div:nth-child(2) { flex: 1; } #btn-pdf { width: 100%; } #free-box { grid-template-columns: 1fr; } .free-stub { --x1: 0; --y1: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem; padding: 1rem 1.2rem; border-radius: 16px 16px 0 0; transform-origin: 0 100%; } .free-stub b { grid-area: 1 / 2 / 3; font-size: 2.6rem; } .free-stub s { grid-area: 2 / 1; } .free-body { --x2: 100%; --y2: 0; padding: 1.3rem 1.1rem 1.1rem; border-radius: 0 0 16px 16px; background-image: linear-gradient(90deg, #cbd5e1 50%, #0000 0); background-size: 10px 2px; background-repeat: repeat-x; } #free-box:has(#email:valid:not(:placeholder-shown)) .free-stub { transform: translateY(-4px) rotate(-1.5deg); } .free-row { display: grid; gap: .5rem; padding: 0; border: 0; } .free-row:focus-within { box-shadow: none; } .free-row input[type] { padding: .8rem .9rem; border: 1.5px solid #cbd5e1; border-radius: 10px; } .free-row input[type=email]:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgb(15 118 110 / .14); } .free-row .primary { width: 100%; } .bars .bar { grid-template-columns: 110px 1fr 2rem; } .score { min-width: 84px; height: 84px; font-size: 1.6rem; } }
 @media print {
   body { background: #fff; } .top, .hero, #step-input, #step-diagnosis, #report-box, #report-thanks, #invite-box, .actions, .disclaimer, #step-rewrite > :not(#resume-out) { display: none !important; }
   .card { border: 0; padding: 0; margin: 0; } .resume { border: 0; padding: 0; } mark { background: none; }

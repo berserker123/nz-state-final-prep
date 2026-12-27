@@ -186,11 +186,11 @@ freeBox?.addEventListener("submit", async (event) => {
       setLoading(false);
       return askCode(email);
     }
-    const { url, report, invite, earned } = await openCheckout("/api/free", {
+    const { url, report, invite, earned, used } = await openCheckout("/api/free", {
       email, code: $("code").value, updates: state.updates, invite: loadInvite(), lang: getLang(),
     });
     if (url) {
-      trySave({ ...state, codeSent: undefined, report, invite, earned });
+      trySave({ ...state, codeSent: undefined, report, invite, earned, used });
       window.location.href = url;
       return;
     }
@@ -199,7 +199,8 @@ freeBox?.addEventListener("submit", async (event) => {
     setLoading(false);
     offerFree = false;
     updatePayButton();
-    showInvite(invite, earned);
+    showInvite({ invite, earned, used });
+    $("used-up").hidden = false;
     freeBox.after($("invite-box"));
   } catch (e) {
     if (e.status !== 410) {
@@ -253,12 +254,14 @@ $("code")?.addEventListener("input", (event) => {
 });
 
 // ---------- inviting friends ----------
-function showInvite(code, earned) {
+function showInvite({ invite: code, earned, used = earned }) {
   const box = $("invite-box");
   if (!box || !code) return;
   const link = () => `${location.origin}/jobs/resume/?from=${code}${getLang() === "zh" ? "&lang=zh" : ""}`;
-  $("stamps").innerHTML = Array.from({ length: 5 }, (_, i) => `<li${i < earned ? ' class="got"' : ""}></li>`).join("");
-  say($("stamps-text"), "stamps", earned);
+  // Used, ready to use, still to earn: a used ticket must not look like one that is left.
+  $("stamps").innerHTML = Array.from({ length: 5 }, (_, i) =>
+    i < used ? `<li class="used">${label("stampUsed")}</li>` : i < earned ? `<li class="left">${label("stampLeft")}</li>` : "<li></li>").join("");
+  say($("stamps-text"), "stamps", used, earned - used);
   $("invite-link").value = link();
   $("invite-link").onfocus = (event) => event.target.select();
   $("btn-invite").onclick = async () => {
@@ -407,7 +410,7 @@ async function runRewrite(sessionId, state) {
     renderRewrite(rewrite, state.diagnosis.score);
     pendingSession = null;
     updatePayButton(true);
-    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }), invite: state.invite, earned: state.earned };
+    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }), invite: state.invite, earned: state.earned, used: state.used };
     offerReport(sessionId, result);
     trySave({ ...state, sessionId });
     if (!trySavePaid(sessionId, result)) {
@@ -426,7 +429,7 @@ async function runRewrite(sessionId, state) {
 
 // ---------- usage report → one more free rewrite ----------
 function offerReport(sessionId, result) {
-  showInvite(result.invite, result.earned);
+  showInvite(result);
   const box = $("report-box"); // missing in a cached older index.html
   if (!box) return;
   $("report-thanks").hidden = true;
@@ -445,8 +448,9 @@ function offerReport(sessionId, result) {
       box.hidden = true;
       say($("report-thanks"), "reportThanks");
       $("report-thanks").hidden = false;
-      const next = { ...result, reportEmail: undefined, earned: result.earned && Math.min(5, result.earned + 1) };
-      showInvite(next.invite, next.earned);
+      // The report's rewrite is ready to use now.
+      const next = { ...result, reportEmail: undefined, used: result.used ?? result.earned, earned: result.earned && Math.min(5, result.earned + 1) };
+      showInvite(next);
       trySavePaid(sessionId, next);
     } catch (e) {
       showError("err-report", "server", e.message);
@@ -543,6 +547,25 @@ function renderRewrite(r, oldScore) {
     a.click();
   };
   $("btn-print").onclick = () => window.print();
+  const pdf = $("btn-pdf"); // missing in a cached older index.html
+  if (pdf) {
+    say(pdf, "pdf");
+    pdf.onclick = async () => {
+      hideError("err-pdf");
+      pdf.disabled = true;
+      say(pdf, "pdfBusy");
+      try {
+        const { reportPdf } = await import("./report-pdf.js");
+        const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await reportPdf(r, oldScore)), download: "resume-report.pdf" });
+        a.click();
+      } catch {
+        showError("err-pdf", "pdfFailed");
+      } finally {
+        pdf.disabled = false;
+        say(pdf, "pdf");
+      }
+    };
+  }
   $("step-rewrite").scrollIntoView({ behavior: "smooth" });
 }
 
