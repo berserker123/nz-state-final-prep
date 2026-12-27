@@ -16,6 +16,9 @@ export const EN = {
   needJd: "Please paste the full job description.",
   needConsent: "Please tick the box to confirm you're happy to proceed.",
   needEmail: "Please enter a valid email address.",
+  loadingCode: "Sending your code…",
+  codeResent: "Sent ✓",
+  stamps: (earned) => `${earned} of 5 free rewrites earned`,
   loadingCheck: turns(
     "Reading your resume like a recruiter…",
     "Taking your resume’s temperature…",
@@ -113,9 +116,15 @@ export const ZH = {
   freeHead: "限时免费",
   phEmail: "你的邮箱",
   free: "免费改写",
+  codeSent: "6 位验证码已发到",
+  resend: "重新发送",
+  changeEmail: "换个邮箱",
+  inviteHead: "朋友用完一次免费改写，你也多得一次",
+  inviteLink: "你的邀请链接",
+  inviteCopy: "复制链接",
   payInstead: "付费，或使用优惠码",
   updates: "可以发邮件问我使用感受、告诉我新功能，我随时可以退订。",
-  freeNote: '每个邮箱免费改写一次，名额有限。邮箱最多保存 12 个月。<a href="/zh/privacy/" target="_blank">隐私说明</a>',
+  freeNote: '每人免费改写一次，邀请朋友可以再送，名额有限。邮箱最多保存 12 个月。<a href="/zh/privacy/" target="_blank">隐私说明</a>',
   payNote: "由 Stripe 安全收款。一次性支付 NZ$9.99，针对一份招聘广告改写一次，不是订阅。",
   refund: `不满意？付款后 7 天内带上 Stripe 收据发邮件到 ${EMAIL}，我们给你退款，每人一次。改写失败或结果丢失，也可以选择免费重新生成一次。这不影响你依据《1993 年消费者保障法》享有的权利。`,
   newScore: "新的匹配分",
@@ -156,6 +165,9 @@ export const ZH = {
   needJd: "请粘贴完整的招聘广告。",
   needConsent: "请先勾选同意框。",
   needEmail: "请填写有效的邮箱。",
+  loadingCode: "正在发送验证码……",
+  codeResent: "已发送 ✓",
+  stamps: (earned) => `已得到 ${earned} 次免费改写，最多 5 次`,
   loadingCheck: turns(
     "正在用招聘官的眼光看简历……",
     "先给简历量个体温……",
@@ -227,11 +239,15 @@ export const SERVER_ZH = {
   "The free check has reached its limit for today. Please try again tomorrow.": "今天的免费检查次数已用完，请明天再试。",
   "Payments are not configured.": "付款功能暂时不可用，请稍后再试。",
   "Please enter a valid email address.": "请填写有效的邮箱。",
-  "This email has already had its free rewrite.": "这个邮箱已经免费改写过一次了。",
+  "Please use your own email address, not a temporary one.": "请用你自己的邮箱，不要用临时邮箱。",
+  "Please refresh the page and try again.": "请刷新页面后再试。",
+  "That code is wrong or has expired.": "验证码不对，或者已经过期。",
+  "Please check your inbox and spam folder first, then try again later.": "请先看看收件箱和垃圾邮件，稍后再试。",
+  "We could not send the code. Please check the address or try again later.": "验证码没有发出去，请检查邮箱，或稍后再试。",
   "Please write a little more.": "请再多写几个字。",
   "We could not find your free rewrite.": "没有找到你的免费改写记录。",
   "You have already sent a report. Thank you!": "你已经提交过了，谢谢！",
-  "Too many free rewrites from this connection today. Please try again tomorrow.": "这个网络今天领取的次数太多，请明天再试。",
+  "Too many free rewrites today. Please try again tomorrow.": "今天领取的人太多了，请明天再试。",
   "The free offer has ended.": "免费名额已经用完。",
   "Missing payment session.": "没有找到付款信息。",
   "Payment not found for this session.": "没有查到这笔付款。",
@@ -288,6 +304,7 @@ function apply() {
     e.hidden = v === "";
   }));
   document.querySelectorAll("[data-t-ph]").forEach((el) => swap(el, "data-t-ph", (e) => e.placeholder, (e, v) => (e.placeholder = v)));
+  document.querySelectorAll("[data-t-label]").forEach((el) => swap(el, "data-t-label", (e) => e.ariaLabel, (e, v) => (e.ariaLabel = v)));
   for (const [el, [key, args]] of spoken) {
     if (el.isConnected) el.textContent = phrase(key, args);
     else spoken.delete(el);

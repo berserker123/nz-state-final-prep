@@ -1,6 +1,6 @@
 {
-  "_client-BId7SGhL.js": {
-    "file": "assets/client-BId7SGhL.js",
+  "_client-CNEfXPmd.js": {
+    "file": "assets/client-CNEfXPmd.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-tEYQkful.js",
+    "file": "assets/app-L58ttpme.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-BId7SGhL.js",
-      "_client-BId7SGhL.js"
+      "_client-CNEfXPmd.js",
+      "_client-CNEfXPmd.js"
     ],
     "css": [
       "assets/app-3h1KAAim.css"

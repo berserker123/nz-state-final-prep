@@ -106,17 +106,22 @@
           <!-- A ticket: the stub tears off a little once the email is filled in. -->
           <p class="free-stub"><span data-t="freeHead">Free for a limited time</span> <b>NZ$0</b> <s>NZ$9.99</s></p>
           <div class="free-body">
-          <div class="free-row">
+          <div class="free-row" id="email-row">
             <label class="sr-only" for="email" data-t="email">Your email</label>
             <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" data-t-ph="phEmail" placeholder="Your email">
             <button id="btn-free" class="primary" type="submit" data-t="free">Get my free rewrite</button>
+          </div>
+          <div id="code-row" hidden>
+            <label for="code"><span data-t="codeSent">We sent a 6-digit code to</span> <b id="code-to"></b></label>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">
+            <p class="small"><button type="button" id="btn-resend" data-t="resend">Send again</button> <button type="button" id="btn-change" data-t="changeEmail">Change email</button></p>
           </div>
           <p class="error" id="err-free" role="alert" hidden></p>
           <label class="consent">
             <input type="checkbox" id="updates">
             <span data-t="updates">Email me to ask how it went and to tell me about new features. I can stop these at any time.</span>
           </label>
-          <p class="small" data-t="freeNote">One free rewrite per email, while places last. We keep your address for up to 12 months. <a href="/privacy/" target="_blank">Privacy</a></p>
+          <p class="small" data-t="freeNote">One free rewrite each, more for inviting friends, while places last. We keep your address for up to 12 months. <a href="/privacy/" target="_blank">Privacy</a></p>
           </div>
         </form>
         <details id="pay-box" open>
@@ -185,6 +190,17 @@
       <button id="btn-report" class="primary" type="submit" data-t="send">Send</button>
     </form>
     <p id="report-thanks" class="card" role="status" hidden></p>
+
+    <!-- Moves into the offer when no free rewrite is left. -->
+    <section id="invite-box" class="card" hidden>
+      <h2 data-t="inviteHead">Each friend who finishes a free rewrite earns you one more</h2>
+      <ol id="stamps" aria-hidden="true"></ol>
+      <p id="stamps-text" class="sr-only"></p>
+      <div class="free-row">
+        <input id="invite-link" type="text" readonly data-t-label="inviteLink" aria-label="Your invitation link">
+        <button type="button" id="btn-invite" class="primary" data-t="inviteCopy">Copy link</button>
+      </div>
+    </section>
 
     <section id="loading" class="card loading" hidden>
       <div><p><span id="loading-text"></span></p></div>

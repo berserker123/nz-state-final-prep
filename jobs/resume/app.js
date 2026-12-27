@@ -6,6 +6,7 @@ const API = (window.RESUME_API_BASE || "").replace(/\/$/, "");
 const STORE_KEY = "resumeTool.v1";
 // Finished paid rewrites by Stripe session, kept apart so that a new free check cannot overwrite them.
 const PAID_KEY = "resumeTool.paid.v1";
+const INVITE_KEY = "resumeTool.invite.v1"; // the code of the friend whose link was opened
 const MAX_FILE_MB = 3.5;
 const $ = (id) => document.getElementById(id);
 
@@ -178,21 +179,110 @@ freeBox?.addEventListener("submit", async (event) => {
   const state = keepInputs("err-free", { email, updates: $("updates").checked });
   if (!state) return;
   try {
-    const { url, report } = await openCheckout("/api/free", { email, updates: state.updates, lang: getLang() });
-    trySave({ ...state, report });
-    window.location.href = url;
+    if (!codeFor) {
+      await openCheckout("/api/free", { step: "code", email, lang: getLang() }, "loadingCode");
+      // Kept, because reading the email often means leaving this page.
+      trySave({ ...state, codeSent: Date.now() });
+      setLoading(false);
+      return askCode(email);
+    }
+    const { url, report, invite, earned } = await openCheckout("/api/free", {
+      email, code: $("code").value, updates: state.updates, invite: loadInvite(), lang: getLang(),
+    });
+    if (url) {
+      trySave({ ...state, codeSent: undefined, report, invite, earned });
+      window.location.href = url;
+      return;
+    }
+    // Nothing left to use: the ticket makes room for the way to earn more.
+    trySave({ ...state, codeSent: undefined });
+    setLoading(false);
+    offerFree = false;
+    updatePayButton();
+    showInvite(invite, earned);
+    freeBox.after($("invite-box"));
   } catch (e) {
-    if (e.status !== 410) return showError("err-free", "server", e.message);
+    if (e.status !== 410) {
+      $("code").value = "";
+      if (codeFor) $("code").focus();
+      return showError("err-free", "server", e.message);
+    }
     // The offer is over: go back to the normal payment button.
     offerFree = false;
-    trySave({ ...state, free: false });
+    trySave({ ...state, free: false, codeSent: undefined });
     updatePayButton();
     showError("err-pay", "server", e.message);
   }
 });
 
-async function openCheckout(path, body) {
-  setLoading(true, "loadingPay");
+let codeFor = null; // the address that was sent a code
+/** The ticket asks for the code instead of the email. Without an address it goes back. */
+function askCode(email) {
+  codeFor = email;
+  $("email-row").hidden = Boolean(email);
+  $("code-row").hidden = !email;
+  $("code-to").textContent = email || "";
+  $("code").value = "";
+  freeBox.classList.toggle("coded", Boolean(email));
+  $(email ? "code" : "email").focus({ preventScroll: true });
+}
+$("btn-change")?.addEventListener("click", () => {
+  hideError("err-free");
+  trySave({ ...load(), codeSent: undefined });
+  askCode(null);
+});
+$("btn-resend")?.addEventListener("click", async () => {
+  hideError("err-free");
+  $("btn-resend").disabled = true;
+  try {
+    await post("/api/free", { step: "code", email: codeFor, lang: getLang() });
+    trySave({ ...load(), codeSent: Date.now() });
+    say($("btn-resend"), "codeResent");
+  } catch (e) {
+    showError("err-free", "server", e.message);
+  }
+  setTimeout(() => {
+    say($("btn-resend"), "resend");
+    $("btn-resend").disabled = false;
+  }, 5000);
+});
+$("code")?.addEventListener("input", (event) => {
+  const digits = event.target.value.replace(/\D/g, "").slice(0, 6);
+  event.target.value = digits;
+  if (digits.length === 6) freeBox.requestSubmit(); // no button needed
+});
+
+// ---------- inviting friends ----------
+function showInvite(code, earned) {
+  const box = $("invite-box");
+  if (!box || !code) return;
+  const link = () => `${location.origin}/jobs/resume/?from=${code}${getLang() === "zh" ? "&lang=zh" : ""}`;
+  $("stamps").innerHTML = Array.from({ length: 5 }, (_, i) => `<li${i < earned ? ' class="got"' : ""}></li>`).join("");
+  say($("stamps-text"), "stamps", earned);
+  $("invite-link").value = link();
+  $("invite-link").onfocus = (event) => event.target.select();
+  $("btn-invite").onclick = async () => {
+    $("invite-link").value = link();
+    await navigator.clipboard.writeText(link());
+    $("btn-invite").innerHTML = label("copied");
+  };
+  box.hidden = earned >= 5;
+}
+/** Remembered on this device, because a friend may come back later to finish. */
+function keepInvite() {
+  const url = new URL(location.href);
+  const code = url.searchParams.get("from");
+  if (!code) return;
+  try { localStorage.setItem(INVITE_KEY, code.slice(0, 20)); } catch { /* storage is blocked: the friend still gets the rewrite */ }
+  url.searchParams.delete("from");
+  history.replaceState(null, "", url);
+}
+function loadInvite() {
+  try { return localStorage.getItem(INVITE_KEY) || undefined; } catch { return undefined; }
+}
+
+async function openCheckout(path, body, key = "loadingPay") {
+  setLoading(true, key);
   try {
     return await post(path, body);
   } catch (e) {
@@ -264,7 +354,16 @@ async function resumeAfterPayment() {
     return;
   }
   const sessionId = params.get("paid");
-  if (!sessionId) return;
+  if (!sessionId) {
+    // The phone dropped this page while its owner was reading the email with the code.
+    if (state?.diagnosis && state.email && Date.now() - state.codeSent < 10 * 60 * 1000 && $("code-row")) {
+      restoreInputs(state);
+      renderDiagnosis(state.diagnosis);
+      updatePayButton();
+      askCode(state.email);
+    }
+    return;
+  }
   const paid = loadPaid()[sessionId];
   if (paid) {
     if (state?.diagnosis) {
@@ -308,7 +407,7 @@ async function runRewrite(sessionId, state) {
     renderRewrite(rewrite, state.diagnosis.score);
     pendingSession = null;
     updatePayButton(true);
-    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }) };
+    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }), invite: state.invite, earned: state.earned };
     offerReport(sessionId, result);
     trySave({ ...state, sessionId });
     if (!trySavePaid(sessionId, result)) {
@@ -327,6 +426,7 @@ async function runRewrite(sessionId, state) {
 
 // ---------- usage report → one more free rewrite ----------
 function offerReport(sessionId, result) {
+  showInvite(result.invite, result.earned);
   const box = $("report-box"); // missing in a cached older index.html
   if (!box) return;
   $("report-thanks").hidden = true;
@@ -345,7 +445,9 @@ function offerReport(sessionId, result) {
       box.hidden = true;
       say($("report-thanks"), "reportThanks");
       $("report-thanks").hidden = false;
-      trySavePaid(sessionId, { ...result, reportEmail: undefined });
+      const next = { ...result, reportEmail: undefined, earned: result.earned && Math.min(5, result.earned + 1) };
+      showInvite(next.invite, next.earned);
+      trySavePaid(sessionId, next);
     } catch (e) {
       showError("err-report", "server", e.message);
     } finally {
@@ -551,4 +653,5 @@ function markdownToHtml(md) {
 }
 
 initLang();
+keepInvite();
 resumeAfterPayment();
