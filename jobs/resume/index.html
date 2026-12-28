@@ -186,8 +186,26 @@
 
     <!-- After a free rewrite only -->
     <form id="report-box" class="card" novalidate hidden>
-      <h2><label for="report" data-t="reportHead">How did it go? Tell us and get one more free rewrite, while places last</label></h2>
-      <textarea id="report" rows="4" maxlength="2000" data-t-ph="phReport" placeholder="What helped, what was wrong or missing? Please leave out names and patient details."></textarea>
+      <h2 data-t="reportHead">Tell us how it went and get one more free rewrite, while places last</h2>
+      <fieldset class="chips">
+        <legend data-t="reportBest">What helped most?</legend>
+        <label><input type="radio" name="best" value="resume"><span data-t="bestResume">The new resume</span></label>
+        <label><input type="radio" name="best" value="profiles"><span data-t="bestProfiles">Profile versions</span></label>
+        <label><input type="radio" name="best" value="changes"><span data-t="bestChanges">Before and after</span></label>
+        <label><input type="radio" name="best" value="interview"><span data-t="bestInterview">Interview questions</span></label>
+        <label><input type="radio" name="best" value="none"><span data-t="bestNone">Nothing much</span></label>
+      </fieldset>
+      <fieldset class="chips">
+        <legend data-t="reportImprove">What needs work?</legend>
+        <label><input type="radio" name="improve" value="wrong"><span data-t="improveWrong">Wrong details</span></label>
+        <label><input type="radio" name="improve" value="blanks"><span data-t="improveBlanks">Too many [TO FILL]</span></label>
+        <label><input type="radio" name="improve" value="wording"><span data-t="improveWording">Wording</span></label>
+        <label><input type="radio" name="improve" value="slow"><span data-t="improveSlow">Too slow</span></label>
+        <label><input type="radio" name="improve" value="nothing"><span data-t="improveNothing">Nothing</span></label>
+      </fieldset>
+      <label class="field"><span data-t="reportWhere">Which part of your resume got better or worse, and how?</span>
+        <textarea id="report" rows="3" maxlength="2000" data-t-ph="phReport" placeholder="Please leave out names and patient details."></textarea>
+      </label>
       <p class="error" id="err-report" role="alert" hidden></p>
       <button id="btn-report" class="primary" type="submit" data-t="send">Send</button>
     </form>
@@ -197,10 +215,11 @@
     <section id="invite-box" class="card" hidden>
       <!-- The span keeps a language switch from showing this line again. -->
       <p id="used-up" role="status" hidden><span data-t="usedUp">This email has no free rewrites left.</span></p>
-      <h2 data-t="inviteHead">Each friend who finishes a free rewrite earns you one more</h2>
+      <h2 id="invite-head"><span data-t="inviteHead">Each friend who finishes a free rewrite earns you one more, up to 3 friends</span></h2>
       <ol id="stamps" aria-hidden="true"></ol>
       <p id="stamps-text" class="sr-only"></p>
-      <div class="free-row">
+      <p id="invite-more" hidden><span data-t="inviteMore">Want more? <a href="mailto:adminstatefinalhub@gmail.com">Email us</a></span></p>
+      <div class="free-row" id="invite-row">
         <input id="invite-link" type="text" readonly data-t-label="inviteLink" aria-label="Your invitation link">
         <button type="button" id="btn-invite" class="primary" data-t="inviteCopy">Copy link</button>
       </div>

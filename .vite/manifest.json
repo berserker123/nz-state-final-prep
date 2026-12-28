@@ -1,6 +1,6 @@
 {
-  "_client-CNEfXPmd.js": {
-    "file": "assets/client-CNEfXPmd.js",
+  "_client-CB6jZ3hn.js": {
+    "file": "assets/client-CB6jZ3hn.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-L58ttpme.js",
+    "file": "assets/app-BZX78TBw.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-CNEfXPmd.js",
-      "_client-CNEfXPmd.js"
+      "_client-CB6jZ3hn.js",
+      "_client-CB6jZ3hn.js"
     ],
     "css": [
       "assets/app-3h1KAAim.css"

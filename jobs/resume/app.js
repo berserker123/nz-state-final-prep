@@ -186,11 +186,11 @@ freeBox?.addEventListener("submit", async (event) => {
       setLoading(false);
       return askCode(email);
     }
-    const { url, report, invite, earned, used } = await openCheckout("/api/free", {
+    const { url, report, ...tickets } = await openCheckout("/api/free", {
       email, code: $("code").value, updates: state.updates, invite: loadInvite(), lang: getLang(),
     });
     if (url) {
-      trySave({ ...state, codeSent: undefined, report, invite, earned, used });
+      trySave({ ...state, codeSent: undefined, report, tickets });
       window.location.href = url;
       return;
     }
@@ -199,7 +199,7 @@ freeBox?.addEventListener("submit", async (event) => {
     setLoading(false);
     offerFree = false;
     updatePayButton();
-    showInvite({ invite, earned, used });
+    showInvite(tickets);
     $("used-up").hidden = false;
     freeBox.after($("invite-box"));
   } catch (e) {
@@ -254,14 +254,14 @@ $("code")?.addEventListener("input", (event) => {
 });
 
 // ---------- inviting friends ----------
-function showInvite({ invite: code, earned, used = earned }) {
+function showInvite({ invite: code, earned, used = earned, max = 5, canInvite = true }) {
   const box = $("invite-box");
   if (!box || !code) return;
   const link = () => `${location.origin}/jobs/resume/?from=${code}${getLang() === "zh" ? "&lang=zh" : ""}`;
   // Used, ready to use, still to earn: a used ticket must not look like one that is left.
-  $("stamps").innerHTML = Array.from({ length: 5 }, (_, i) =>
+  $("stamps").innerHTML = Array.from({ length: max }, (_, i) =>
     i < used ? `<li class="used">${label("stampUsed")}</li>` : i < earned ? `<li class="left">${label("stampLeft")}</li>` : "<li></li>").join("");
-  say($("stamps-text"), "stamps", used, earned - used);
+  say($("stamps-text"), "stamps", used, earned - used, max);
   $("invite-link").value = link();
   $("invite-link").onfocus = (event) => event.target.select();
   $("btn-invite").onclick = async () => {
@@ -269,7 +269,9 @@ function showInvite({ invite: code, earned, used = earned }) {
     await navigator.clipboard.writeText(link());
     $("btn-invite").innerHTML = label("copied");
   };
-  box.hidden = earned >= 5;
+  for (const id of ["invite-head", "invite-row"]) $(id).hidden = !canInvite;
+  $("invite-more").hidden = canInvite;
+  box.hidden = false;
 }
 /** Remembered on this device, because a friend may come back later to finish. */
 function keepInvite() {
@@ -410,7 +412,7 @@ async function runRewrite(sessionId, state) {
     renderRewrite(rewrite, state.diagnosis.score);
     pendingSession = null;
     updatePayButton(true);
-    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }), invite: state.invite, earned: state.earned, used: state.used };
+    const result = { rewrite, score: state.diagnosis.score, ...(state.report && { reportEmail: state.email }), ...state.tickets };
     offerReport(sessionId, result);
     trySave({ ...state, sessionId });
     if (!trySavePaid(sessionId, result)) {
@@ -438,24 +440,28 @@ function offerReport(sessionId, result) {
     event.preventDefault();
     hideError("err-report");
     const text = $("report").value.trim();
+    const { best, improve } = Object.fromEntries(new FormData(box));
+    if (!best || !improve) return showError("err-report", "needChoice");
     if (text.length < 10) {
       showError("err-report", "needReport");
       return $("report").focus();
     }
     $("btn-report").disabled = true;
+    say($("btn-report"), "loadingReport");
     try {
-      await post("/api/report", { email: result.reportEmail, session_id: sessionId, text });
+      await post("/api/report", { email: result.reportEmail, session_id: sessionId, best, improve, text });
       box.hidden = true;
       say($("report-thanks"), "reportThanks");
       $("report-thanks").hidden = false;
       // The report's rewrite is ready to use now.
-      const next = { ...result, reportEmail: undefined, used: result.used ?? result.earned, earned: result.earned && Math.min(5, result.earned + 1) };
+      const next = { ...result, reportEmail: undefined, used: result.used ?? result.earned, earned: result.earned && result.earned + 1 };
       showInvite(next);
       trySavePaid(sessionId, next);
     } catch (e) {
       showError("err-report", "server", e.message);
     } finally {
       $("btn-report").disabled = false;
+      say($("btn-report"), "send");
     }
   };
 }
